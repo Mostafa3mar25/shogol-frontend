@@ -1,0 +1,28 @@
+<div class="bg-white border-bottom">
+  <div class="container py-3 d-flex align-items-center gap-3">
+    <div class="input-group sg-search">
+      <select
+        #scopeEl
+        class="form-select flex-grow-0 sg-scope"
+        aria-label="نوع البحث"
+        (change)="scope.set(scopeEl.value)"
+      >
+        @for (s of scopes; track s.value) {
+          <option [value]="s.value" [selected]="s.value === scope()">{{ s.label }}</option>
+        }
+      </select>
+      <input
+        #q
+        class="form-control"
+        type="search"
+        placeholder="ابحث هنا"
+        (input)="term.set(q.value)"
+        (keydown.enter)="search()"
+      />
+    </div>
+
+    <span class="text-secondary small d-none d-md-inline">أو</span>
+
+    <a routerLink="/requests/new" class="btn btn-primary text-nowrap">اطلب عرض سعر</a>
+  </div>
+</div>

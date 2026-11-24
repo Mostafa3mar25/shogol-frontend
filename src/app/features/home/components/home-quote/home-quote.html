@@ -1,0 +1,40 @@
+<section class="container py-5">
+  <sg-section-title class="mb-5" title="لماذا طلب عرض سعر أفضل؟" [center]="true" />
+
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6">
+      <sg-section-title eyebrow="معلومات" title="لماذا طلب عرض السعر..؟" />
+      <ul class="list-unstyled text-secondary mt-4 d-grid gap-2">
+        @for (p of points; track p.n) {
+          <li>
+            <span class="fw-semibold">{{ p.n }} :</span> {{ p.text }}
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="col-lg-6">
+      <form class="sg-form-card p-4" [formGroup]="form" (ngSubmit)="next()" novalidate>
+        <label class="form-label small fw-semibold" for="q-title">عنوان الطلب</label>
+        <input
+          id="q-title"
+          class="form-control mb-3"
+          formControlName="title"
+          [class.is-invalid]="form.controls.title.touched && form.controls.title.invalid"
+        />
+
+        <label class="form-label small fw-semibold" for="q-details">اكتب تفاصيل الطلب</label>
+        <textarea
+          id="q-details"
+          rows="5"
+          class="form-control mb-3"
+          placeholder="صف مشروعك هنا"
+          formControlName="details"
+          [class.is-invalid]="form.controls.details.touched && form.controls.details.invalid"
+        ></textarea>
+
+        <button class="btn btn-primary px-5" type="submit">التالي</button>
+      </form>
+    </div>
+  </div>
+</section>

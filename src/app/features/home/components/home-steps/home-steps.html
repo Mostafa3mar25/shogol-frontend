@@ -1,0 +1,19 @@
+<section class="container py-5 text-center">
+  <h2 class="sg-big-title mb-5">كل اللي عليك!</h2>
+
+  <div class="row g-5 justify-content-center">
+    @for (j of journeys; track j.title) {
+      <div class="col-md-6 col-lg-4">
+        <h3 class="sg-journey-title">{{ j.title }}</h3>
+        <ol class="sg-path list-unstyled m-0">
+          @for (s of j.steps; track s.label) {
+            <li class="sg-step">
+              <i class="bi" [class]="s.icon"></i>
+              <span>{{ s.label }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+  </div>
+</section>

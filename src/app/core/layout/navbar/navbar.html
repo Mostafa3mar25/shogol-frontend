@@ -1,0 +1,68 @@
+<header class="bg-white border-bottom">
+  <div class="sg-top-bar"></div>
+
+  <nav class="navbar navbar-expand-lg container py-2">
+    <a class="navbar-brand" routerLink="/">
+      <img src="/images/Shogol Dynamic Tech Logo.png" alt="شغل" height="40" />
+    </a>
+
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      aria-label="القائمة"
+      (click)="open.set(!open())"
+    >
+      <i class="bi bi-list fs-3"></i>
+    </button>
+
+    <div class="navbar-collapse collapse" [class.show]="open()">
+      <ul class="navbar-nav gap-lg-2">
+        @for (l of links; track l.path) {
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              [routerLink]="l.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: l.exact }"
+              (click)="open.set(false)"
+              >{{ l.label }}</a
+            >
+          </li>
+        }
+      </ul>
+
+      <div class="d-flex align-items-center gap-2 ms-lg-auto mt-3 mt-lg-0">
+        @if (auth.isLoggedIn()) {
+          <a routerLink="/ads/new" class="btn btn-secondary btn-sm px-3">أضف إعلان</a>
+          <a routerLink="/messages" class="sg-icon-btn" aria-label="الرسائل">
+            <i class="bi bi-chat-square-text"></i>
+          </a>
+          <button type="button" class="sg-icon-btn position-relative" aria-label="الإشعارات">
+            <i class="bi bi-bell"></i>
+            <span class="sg-dot"></span>
+          </button>
+          <div class="d-flex align-items-center gap-2">
+            <span class="sg-avatar"><i class="bi bi-person-fill"></i></span>
+            <span class="small fw-semibold">{{ auth.user()?.name }}</span>
+            <button
+              type="button"
+              class="btn btn-link btn-sm text-secondary p-0"
+              (click)="auth.logout()"
+            >
+              خروج
+            </button>
+          </div>
+        } @else {
+          <a routerLink="/auth/login" class="btn btn-link text-decoration-none">تسجيل الدخول</a>
+          <a routerLink="/auth/account-type" class="btn btn-primary btn-sm px-3">كن مشتغل</a>
+          <a routerLink="/messages" class="sg-icon-btn" aria-label="الرسائل">
+            <i class="bi bi-chat-square-text"></i>
+          </a>
+          <button type="button" class="sg-icon-btn position-relative" aria-label="الإشعارات">
+            <i class="bi bi-bell"></i>
+          </button>
+        }
+      </div>
+    </div>
+  </nav>
+</header>

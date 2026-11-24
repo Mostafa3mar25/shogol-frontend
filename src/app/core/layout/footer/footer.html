@@ -1,0 +1,72 @@
+<div class="sg-copy text-center small py-2">
+  Copyright ©{{ year }} All rights reserved | Shogol Platform
+</div>
+<footer class="sg-footer text-white">
+  <div class="sg-top-bar"></div>
+
+  <div class="container py-5">
+    <div class="row gy-4">
+      <div class="col-6 col-lg-3">
+        <img src="/images/Shogol Dynamic Tech Logo.png" alt="شغل" height="44" class="mb-3" />
+        <ul class="list-unstyled m-0 d-grid gap-2">
+          @for (l of about; track l.path) {
+            <li>
+              <a [routerLink]="l.path" class="fw-semibold">{{ l.label }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="sg-title">روابط</h6>
+        <ul class="list-unstyled m-0 d-grid gap-2">
+          @for (l of links; track l.path) {
+            <li>
+              <a [routerLink]="l.path">{{ l.label }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="sg-title">صفحات</h6>
+        <ul class="list-unstyled m-0 d-grid gap-2">
+          @for (l of pages; track l.path) {
+            <li>
+              <a [routerLink]="l.path">{{ l.label }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h6 class="sg-title">حمّل تطبيق شغل</h6>
+        <div class="d-grid gap-2 sg-stores">
+          <a href="#" class="btn btn-light btn-sm text-start d-flex align-items-center gap-2">
+            <i class="bi bi-apple fs-5"></i>
+            <span class="lh-1"
+              ><small class="d-block">Available on the</small><strong>App Store</strong></span
+            >
+          </a>
+          <a href="#" class="btn btn-light btn-sm text-start d-flex align-items-center gap-2">
+            <i class="bi bi-google-play fs-5"></i>
+            <span class="lh-1"
+              ><small class="d-block">GET IT ON</small><strong>Google Play</strong></span
+            >
+          </a>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-2">
+        <h6 class="sg-title">تابعنا</h6>
+        <div class="d-flex gap-2">
+          @for (s of socials; track s.icon) {
+            <a [href]="s.url" [attr.aria-label]="s.label" class="sg-social">
+              <i class="bi" [class]="s.icon"></i>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

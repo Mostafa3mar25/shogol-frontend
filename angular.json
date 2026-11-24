@@ -2,7 +2,8 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "09c6ad44-30c2-481d-a2fc-4bbfd7f9021e"
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -24,14 +25,15 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
+  { "glob": "**/*", "input": "public" },
+  { "glob": "*.svg", "input": "node_modules/flag-icons/flags/4x3", "output": "flags" }
+],
             "styles": [
-              "src/styles.scss"
-            ],
+  "node_modules/bootstrap/dist/css/bootstrap.rtl.min.css",
+  "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+
+  "src/styles.scss"
+],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {

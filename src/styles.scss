@@ -1,1 +1,62 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  // Brand
+  --sg-teal: #3FA9AF;
+  --sg-teal-dark: #369398;
+  --sg-navy: #12365C;
+  --sg-bg: #F7F8FA;
+  --sg-border: #E6EAEE;
+  --sg-muted: #8A94A0;
+  --sg-gradient: linear-gradient(90deg, #3FA9AF, #6B6FC9);
+
+  // Bootstrap overrides
+  --bs-primary: var(--sg-teal);
+  --bs-primary-rgb: 63, 169, 175;
+  --bs-secondary: var(--sg-navy);
+  --bs-secondary-rgb: 18, 54, 92;
+  --bs-body-bg: var(--sg-bg);
+  --bs-body-font-family: 'Cairo', system-ui, sans-serif;
+  --bs-body-font-size: .95rem;
+  --bs-border-color: var(--sg-border);
+  --bs-border-radius: .5rem;
+  --bs-link-color-rgb: 63, 169, 175;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--sg-teal);
+  --bs-btn-border-color: var(--sg-teal);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--sg-teal-dark);
+  --bs-btn-hover-border-color: var(--sg-teal-dark);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #2f8186;
+  --bs-btn-active-border-color: #2f8186;
+  --bs-btn-disabled-bg: var(--sg-teal);
+  --bs-btn-disabled-border-color: var(--sg-teal);
+}
+
+.btn-secondary {
+  --bs-btn-bg: var(--sg-navy);
+  --bs-btn-border-color: var(--sg-navy);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: #0d2a49;
+  --bs-btn-hover-border-color: #0d2a49;
+  --bs-btn-hover-color: #fff;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sg-teal);
+  --bs-btn-border-color: var(--sg-teal);
+  --bs-btn-hover-bg: var(--sg-teal);
+  --bs-btn-hover-border-color: var(--sg-teal);
+}
+
+.form-control, .form-select {
+  background-color: var(--sg-bg);
+  border-color: var(--sg-border);
+  border-radius: .6rem;
+  padding: .6rem .9rem;
+  &:focus { border-color: var(--sg-teal); box-shadow: 0 0 0 .2rem rgba(63,169,175,.15); }
+}
+
+.sg-top-bar { height: 3px; background: var(--sg-gradient); }
+.sg-card { background: #fff; border: 1px solid var(--sg-border); border-radius: .75rem; }

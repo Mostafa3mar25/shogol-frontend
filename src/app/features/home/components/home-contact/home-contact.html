@@ -1,0 +1,74 @@
+<section class="container pb-5">
+  <div class="row g-4 g-lg-5 align-items-stretch">
+
+    <!-- الصورة: على اليمين في الشاشات الكبيرة -->
+    <div class="col-lg-6 order-2 order-lg-1">
+      <div class="sg-contact-img">
+        <img #img src="images/home/contact.jpg" alt="" (error)="img.hidden = true">
+      </div>
+    </div>
+
+    <!-- الفورم -->
+    <div class="col-lg-6 order-1 order-lg-2">
+      <sg-section-title eyebrow="معلومات" title="نحن نفضل أن نسمع منك؟" />
+
+      <form class="mt-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="sg-label" for="c-name">الاسم</label>
+            <input id="c-name" class="form-control" formControlName="name"
+                   placeholder="الاسم" autocomplete="name" [class.is-invalid]="invalid('name')">
+            <div class="invalid-feedback">من فضلك اكتب اسمك (3 حروف على الأقل)</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="sg-label" for="c-email">الايميل</label>
+            <input id="c-email" type="email" class="form-control" formControlName="email"
+                   placeholder="example@gmail.com" autocomplete="email" [class.is-invalid]="invalid('email')">
+            <div class="invalid-feedback">اكتب بريد إلكتروني صحيح</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="sg-label" for="c-phone">رقم الجوال</label>
+            <input id="c-phone" type="tel" inputmode="tel" class="form-control" formControlName="phone"
+                   placeholder="00000000" autocomplete="tel" [class.is-invalid]="invalid('phone')">
+            <div class="invalid-feedback">اكتب رقم جوال صحيح (أرقام فقط)</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="sg-label" for="c-field">المجال</label>
+            <select id="c-field" class="form-select" formControlName="field"
+                    [class.is-invalid]="invalid('field')">
+              <option value="" disabled>المجال</option>
+              @for (f of fields; track f) { <option [value]="f">{{ f }}</option> }
+            </select>
+            <div class="invalid-feedback">اختر المجال</div>
+          </div>
+
+          <div class="col-12">
+            <label class="sg-label" for="c-message">اكتب تعليقك</label>
+            <textarea id="c-message" rows="5" class="form-control" formControlName="message"
+                      placeholder="اكتب تعليقك" [class.is-invalid]="invalid('message')"></textarea>
+            <div class="invalid-feedback">اكتب تعليقك (10 حروف على الأقل)</div>
+          </div>
+        </div>
+
+        @if (sent()) {
+          <div class="alert alert-success mt-3 mb-0" role="status">تم إرسال رسالتك بنجاح، شكراً لتواصلك معنا</div>
+        }
+        @if (failed()) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">حصلت مشكلة أثناء الإرسال، حاول مرة أخرى</div>
+        }
+
+        <div class="d-flex justify-content-end mt-4">
+          <button type="submit" class="btn btn-primary px-5" [disabled]="sending()">
+            @if (sending()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+            ارسال
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,26 @@
+❯ Building...
+✔ Building...
+Prerendered 0 static routes.
+Application bundle generation failed. [2.962 seconds] - 2026-11-23T23:29:24.387Z
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "./features/home/home/home"[0m
+
+    src/app/app.routes.ts:10:44:
+[37m      10 │ ...ent: () => import([32m'./features/home/home/home'[37m).then((m) => m.Ho...
+         ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module './features/home/home/home' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    D:/programming/projects/SHOGOL/src/app/app.routes.ts:11:36:
+[37m      11 │ ...ent: () => import([32m'./features/home/home/home'[37m).then((m) => m.Ho...
+         ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "./features/home/home/home"[0m
+
+    src/app/app.routes.ts:10:44:
+[37m      10 │ ...ent: () => import([32m'./features/home/home/home'[37m).then((m) => m.Ho...
+         ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+

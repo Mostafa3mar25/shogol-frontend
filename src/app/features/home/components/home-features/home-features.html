@@ -1,0 +1,37 @@
+<section class="container pb-5">
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="sg-video">
+        @if (playing()) {
+          <iframe
+            [src]="videoUrl"
+            title="فيديو تعريفي"
+            allow="autoplay; encrypted-media"
+            allowfullscreen
+          ></iframe>
+        } @else {
+          <button
+            type="button"
+            class="sg-video-btn"
+            (click)="playing.set(true)"
+            aria-label="تشغيل الفيديو"
+          >
+            <img #img src="images/home/video.jpg" alt="" (error)="img.hidden = true" />
+            <span class="sg-play"><i class="bi bi-play-fill"></i></span>
+          </button>
+        }
+      </div>
+    </div>
+
+    @for (c of cards; track c.label) {
+      <div class="col-6 col-lg-3">
+        <div
+          class="sg-feature-card h-100 d-flex flex-column align-items-center justify-content-center gap-3 p-4"
+        >
+          <i class="bi fs-1 text-primary" [class]="c.icon"></i>
+          <span class="fw-bold">{{ c.label }}</span>
+        </div>
+      </div>
+    }
+  </div>
+</section>

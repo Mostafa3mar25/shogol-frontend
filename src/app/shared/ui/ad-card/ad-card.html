@@ -1,0 +1,24 @@
+<article class="sg-card h-100 overflow-hidden d-flex flex-column">
+  <a [routerLink]="['/ads', ad().id]" class="sg-ad-img d-block">
+    <img #img [src]="ad().image" [alt]="ad().title" loading="lazy" (error)="img.hidden = true" />
+  </a>
+
+  <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+    <div class="d-flex align-items-center gap-2">
+      <span class="sg-avatar-sm"><i class="bi bi-person-fill"></i></span>
+      <span class="small fw-bold flex-grow-1">
+        {{ ad().freelancer.name }}
+        <sg-flag class="ms-1" [code]="ad().freelancer.countryCode" />
+      </span>
+      <sg-rating [value]="ad().freelancer.rating" [count]="ad().freelancer.reviews" />
+    </div>
+
+    <h3 class="h6 fw-bold mb-0">{{ ad().title }}</h3>
+    <p class="small text-secondary mb-0 sg-clamp">{{ ad().description }}</p>
+
+    <div class="mt-auto pt-2 d-flex justify-content-between small text-primary">
+      <span><i class="bi bi-file-earmark-text me-1"></i>{{ ad().price }} ريال</span>
+      <span><i class="bi bi-calendar3 me-1"></i>{{ ad().postedAgo }}</span>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,21 @@
+.sg-footer {
+  background-color: var(--sg-navy);
+  background-image: repeating-linear-gradient(
+    135deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 9px
+  );
+
+  a { color: #fff; text-decoration: none; font-size: .9rem; opacity: .9;
+      &:hover { opacity: 1; text-decoration: underline; } }
+}
+
+.sg-title { color: var(--sg-teal); font-weight: 700; margin-bottom: 1rem; }
+.sg-logo-light { filter: brightness(0) invert(1); } // اللوجو أبيض على الكحلي
+.sg-stores .btn { max-width: 170px; text-decoration: none; color: #111; }
+
+.sg-social {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #fff; color: var(--sg-navy) !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  &:hover { text-decoration: none !important; background: var(--sg-teal); color: #fff !important; }
+}
+.sg-copy { background: rgba(0, 0, 0, .2); opacity: .85; }

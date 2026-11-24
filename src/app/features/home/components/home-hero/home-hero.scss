@@ -1,0 +1,8 @@
+.sg-hero {
+  min-height: 440px;
+  background:
+    linear-gradient(to left, rgba(41, 92, 124, .96) 40%, rgba(41, 92, 124, .55)),
+    url('/images/hero.jpg') center / cover no-repeat,
+    #2c5f7f;
+  border-bottom-right-radius: 140px;
+}

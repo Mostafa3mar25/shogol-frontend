@@ -1,0 +1,20 @@
+<section class="container pb-5">
+  <div class="sg-services p-4 p-lg-5">
+    <sg-section-title
+      eyebrow="بعض الخدمات وظائف شغل"
+      title="أهم الخدمات الاحترافية لتطوير وتنمية أعمالك"
+      [center]="true"
+      [underline]="false"
+    />
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mt-3">
+      @for (ad of ads(); track ad.id) {
+        <div class="col"><sg-ad-card [ad]="ad" /></div>
+      }
+    </div>
+
+    <div class="text-center mt-4">
+      <a routerLink="/ads" class="btn btn-primary px-5">عرض الكل</a>
+    </div>
+  </div>
+</section>
