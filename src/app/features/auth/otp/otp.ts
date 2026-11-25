@@ -73,7 +73,7 @@ export class Otp {
         return;
       }
       this.store.phoneVerified.set(true);
-      this.router.navigate(['/auth/credentials']); // هنبنيها في الجزء ب
+      this.router.navigate(['/signup/credentials']);
     } catch {
       this.error.set('حصلت مشكلة، حاول مرة أخرى');
     } finally {

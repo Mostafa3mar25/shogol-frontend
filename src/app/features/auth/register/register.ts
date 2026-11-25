@@ -37,6 +37,7 @@ export class Register {
     try {
       const { phone } = this.form.getRawValue();
       await this.api.sendOtp(phone);
+      if (phone !== this.store.phone()) this.store.phoneVerified.set(false);
       this.store.phone.set(phone);
       this.router.navigate(['/auth/otp']);
     } catch {

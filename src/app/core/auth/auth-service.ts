@@ -14,9 +14,8 @@ export class AuthService {
   readonly user = this._user.asReadonly();
   readonly isLoggedIn = computed(() => this._user() !== null);
 
-  // مؤقت: هنستبدله بالـ API الحقيقي في مرحلة Auth
-  loginMock(): void {
-    this._user.set({ id: 1, name: 'عدنان السوري', role: 'freelancer' });
+  signIn(user: User): void {
+    this._user.set(user);
   }
 
   logout(): void {

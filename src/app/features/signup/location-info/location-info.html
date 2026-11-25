@@ -1,0 +1,61 @@
+<h1 class="h5 fw-bold text-center mb-4">معلومات الموقع</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <sg-form-field
+    label="الجنسية"
+    forId="nationality"
+    [required]="true"
+    [control]="form.controls.nationality"
+    [messages]="{ required: 'اختر الجنسية' }"
+  >
+    <select id="nationality" class="form-select" formControlName="nationality">
+      @for (c of countries; track c.code) {
+        <option [value]="c.code">{{ c.nationality }}</option>
+      }
+    </select>
+  </sg-form-field>
+
+  <sg-form-field
+    label="دولة الإقامة"
+    forId="country"
+    [required]="true"
+    [control]="form.controls.country"
+    [messages]="{ required: 'اختر دولة الإقامة' }"
+  >
+    <select id="country" class="form-select" formControlName="country">
+      <option value="" disabled>اختيار البلد</option>
+      @for (c of countries; track c.code) {
+        <option [value]="c.code">{{ c.name }}</option>
+      }
+    </select>
+  </sg-form-field>
+
+  <sg-form-field
+    label="مدينة الإقامة"
+    forId="city"
+    [required]="true"
+    [control]="form.controls.city"
+    [messages]="{ required: 'اختر مدينة الإقامة' }"
+  >
+    <select id="city" class="form-select" formControlName="city">
+      <option value="" disabled>اختيار المدينة</option>
+      @for (c of cities(); track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </sg-form-field>
+
+  @if (serverError()) {
+    <div class="alert alert-danger py-2" role="alert">{{ serverError() }}</div>
+  }
+
+  <div class="d-flex justify-content-between mt-4">
+    <button type="button" class="btn btn-primary px-5" (click)="back()">رجوع</button>
+    <button type="submit" class="btn btn-primary px-5" [disabled]="loading()">
+      @if (loading()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      تسجيل
+    </button>
+  </div>
+</form>

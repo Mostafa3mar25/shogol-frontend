@@ -17,5 +17,11 @@ export const routes: Routes = [
     loadComponent: () => import('./core/layout/auth-layout/auth-layout').then((m) => m.AuthLayout),
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
+  {
+    path: 'signup',
+    loadComponent: () =>
+      import('./core/layout/wizard-layout/wizard-layout').then((m) => m.WizardLayout),
+    loadChildren: () => import('./features/signup/signup.routes').then((m) => m.SIGNUP_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];
