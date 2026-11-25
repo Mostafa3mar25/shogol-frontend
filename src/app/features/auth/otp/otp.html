@@ -1,0 +1,32 @@
+<h1 class="h5 fw-bold text-center mb-2">رمز التحقق</h1>
+<p class="text-center text-secondary small mb-4">
+  أرسلنا رمزاً من 4 أرقام إلى الرقم
+  <span dir="ltr" class="fw-semibold d-inline-block">+966 {{ store.phone() }}</span>
+</p>
+
+<sg-otp-input [formControl]="code" (completed)="verify()" />
+
+@if (error()) {
+  <div class="text-danger small text-center mt-3" role="alert">{{ error() }}</div>
+}
+
+<p class="text-center small my-4">
+  لم يصلك الرمز؟
+  @if (secondsLeft() > 0) {
+    <span class="text-secondary">يمكنك إعادة الإرسال بعد {{ secondsLeft() }} ثانية</span>
+  } @else {
+    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="resend()">
+      إعادة إرسال رمز التأكيد
+    </button>
+  }
+</p>
+
+<button type="button" class="btn btn-primary w-100 py-2" [disabled]="loading()" (click)="verify()">
+  @if (loading()) {
+    <span class="spinner-border spinner-border-sm me-2"></span>
+  }
+  التالي
+</button>
+
+<hr class="my-4" />
+<p class="text-center small mb-0">لديك حساب بالفعل <a routerLink="/auth/login">تسجيل الدخول</a></p>

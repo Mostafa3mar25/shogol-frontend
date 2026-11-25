@@ -1,0 +1,32 @@
+<h1 class="h5 fw-bold text-center mb-2">نوع الحساب</h1>
+<p class="text-center text-secondary small mb-4">حدد نوع الحساب لا تقلق، يمكن تغيير هذا لاحقاً</p>
+
+<div class="row g-3 mb-4">
+  @if (step() === 'role') {
+    @for (r of roles; track r.value) {
+      <div class="col-6">
+        <sg-choice-card
+          [icon]="r.icon"
+          [label]="r.label"
+          [selected]="store.role() === r.value"
+          (click)="pickRole(r.value)"
+        />
+      </div>
+    }
+  } @else {
+    @for (e of entities; track e.value) {
+      <div class="col-6">
+        <sg-choice-card
+          [icon]="e.icon"
+          [label]="e.label"
+          [selected]="store.entity() === e.value"
+          (click)="pickEntity(e.value)"
+        />
+      </div>
+    }
+  }
+</div>
+
+<div class="d-flex justify-content-start">
+  <button type="button" class="btn btn-primary px-5" (click)="back()">رجوع</button>
+</div>

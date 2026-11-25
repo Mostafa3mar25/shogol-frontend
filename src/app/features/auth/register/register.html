@@ -1,0 +1,40 @@
+<h1 class="h5 fw-bold text-center mb-4">إنشاء حساب</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <sg-form-field
+    label="رقم الجوال"
+    forId="phone"
+    [required]="true"
+    [control]="form.controls.phone"
+    hint="برجاء إدخال رقم الجوال لإرسال رمز التأكيد"
+    [messages]="{ required: 'اكتب رقم الجوال', pattern: 'اكتب رقم جوال سعودي صحيح (يبدأ بـ 5)' }"
+  >
+    <sg-phone-input formControlName="phone" inputId="phone" />
+  </sg-form-field>
+
+  <div class="form-check mb-3">
+    <input id="terms" class="form-check-input" type="checkbox" formControlName="terms" />
+    <label class="form-check-label" for="terms">
+      أوافق على <a routerLink="/terms">الشروط والأحكام</a>
+    </label>
+    @if (form.controls.terms.touched && form.controls.terms.invalid) {
+      <div class="text-danger small mt-1" role="alert">
+        يجب الموافقة على الشروط والأحكام للمتابعة
+      </div>
+    }
+  </div>
+
+  @if (serverError()) {
+    <div class="alert alert-danger py-2" role="alert">{{ serverError() }}</div>
+  }
+
+  <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="loading()">
+    @if (loading()) {
+      <span class="spinner-border spinner-border-sm me-2"></span>
+    }
+    إرسال
+  </button>
+</form>
+
+<hr class="my-4" />
+<p class="text-center small mb-0">لديك حساب بالفعل <a routerLink="/auth/login">تسجيل الدخول</a></p>
