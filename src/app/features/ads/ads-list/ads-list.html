@@ -1,0 +1,65 @@
+<div class="container py-4">
+  <nav aria-label="مسار التنقل" class="small mb-3 d-flex align-items-center">
+    <a routerLink="/">الرئيسية</a>
+    <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+    <span>الإعلانات</span>
+  </nav>
+
+  <h1 class="h5 fw-bold mb-3">
+    الإعلانات <span class="text-secondary fw-normal small">({{ total() }})</span>
+  </h1>
+
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <sg-filters-panel
+        [filters]="filters()"
+        searchLabel="البحث باسم المشتغل"
+        (patch)="url.update($event)"
+        (textPatch)="url.updateDebounced($event)"
+      />
+    </aside>
+
+    <section class="col-lg-9" aria-live="polite">
+      @if (results.isLoading()) {
+        @for (i of [1, 2, 3]; track i) {
+          <div class="sg-card p-3 mb-3 placeholder-glow">
+            <span class="placeholder col-4 mb-2"></span>
+            <span class="placeholder col-12"></span>
+            <span class="placeholder col-9"></span>
+          </div>
+        }
+      } @else if (results.error()) {
+        <sg-empty-state
+          icon="bi-exclamation-triangle"
+          title="تعذر تحميل الإعلانات"
+          message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+        >
+          <button type="button" class="btn btn-primary btn-sm" (click)="results.reload()">
+            إعادة المحاولة
+          </button>
+        </sg-empty-state>
+      } @else if (items().length === 0) {
+        <sg-empty-state
+          title="لا توجد إعلانات مطابقة"
+          message="جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر"
+        >
+          @if (hasFilters()) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="url.clear()">
+              مسح الفلاتر
+            </button>
+          }
+        </sg-empty-state>
+      } @else {
+        @for (ad of items(); track ad.id) {
+          <div class="mb-3"><sg-ad-card [ad]="ad" [horizontal]="true" /></div>
+        }
+        <sg-pagination
+          class="d-block mt-4"
+          [page]="filters().page"
+          [total]="total()"
+          (pageChange)="url.update({ page: $event })"
+        />
+      }
+    </section>
+  </div>
+</div>

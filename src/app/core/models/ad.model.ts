@@ -1,6 +1,6 @@
 export interface Freelancer {
   name: string;
-  countryCode: string; // ISO alpha-2 صغير: 'sa'
+  countryCode: string; // ISO alpha-2 بحروف صغيرة: 'sa'
   rating: number;
   reviews: number;
   avatar?: string;
@@ -12,6 +12,8 @@ export interface Ad {
   description: string;
   image: string;
   price: number;
-  postedAgo: string; // مؤقتاً نص، وبعدين Pipe
+  createdAt: string; // ISO
+  city: string;
+  skillIds: string[];
   freelancer: Freelancer;
 }

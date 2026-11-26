@@ -1,0 +1,100 @@
+<div class="container py-4">
+  <nav aria-label="مسار التنقل" class="small mb-3 d-flex align-items-center">
+    <a routerLink="/">الرئيسية</a>
+    <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+    <span>الطلبات</span>
+  </nav>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h5 fw-bold mb-0">
+      الطلبات <span class="text-secondary fw-normal small">({{ total() }})</span>
+    </h1>
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-sm d-lg-none"
+      [attr.aria-expanded]="filtersOpen()"
+      (click)="filtersOpen.set(!filtersOpen())"
+    >
+      <i class="bi bi-funnel me-1"></i>تصفية
+    </button>
+  </div>
+
+  <div class="row g-4">
+    <!-- الفلاتر: ظاهرة دايماً على الشاشات الكبيرة، وبزرار على الموبايل -->
+    <aside class="col-lg-3 d-lg-block" [class.d-none]="!filtersOpen()">
+      <div class="sg-card p-3">
+        <label class="sg-label" for="f-q">البحث</label>
+        <input
+          #q
+          id="f-q"
+          type="search"
+          class="form-control mb-4"
+          placeholder="ابحث هنا"
+          [value]="filters().q"
+          (input)="onText('q', q.value)"
+        />
+
+        <h2 class="sg-label">الأشغال والمجالات</h2>
+        <sg-category-tree
+          class="d-block mb-4"
+          [categories]="categories"
+          [selected]="filters().skills"
+          (selectedChange)="update({ skills: $event })"
+        />
+
+        <label class="sg-label" for="f-city">الموقع</label>
+        <input
+          #c
+          id="f-city"
+          class="form-control"
+          placeholder="ابحث هنا"
+          [value]="filters().city"
+          (input)="onText('city', c.value)"
+        />
+      </div>
+    </aside>
+
+    <section class="col-lg-9" aria-live="polite">
+      @if (results.isLoading()) {
+        @for (i of [1, 2, 3]; track i) {
+          <div class="sg-card p-3 mb-3 placeholder-glow">
+            <span class="placeholder col-7 mb-2"></span>
+            <span class="placeholder col-12"></span>
+            <span class="placeholder col-10"></span>
+          </div>
+        }
+      } @else if (results.error()) {
+        <sg-empty-state
+          icon="bi-exclamation-triangle"
+          title="تعذر تحميل الطلبات"
+          message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+        >
+          <button type="button" class="btn btn-primary btn-sm" (click)="results.reload()">
+            إعادة المحاولة
+          </button>
+        </sg-empty-state>
+      } @else if (items().length === 0) {
+        <sg-empty-state
+          title="لا توجد طلبات مطابقة"
+          message="جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر"
+        >
+          @if (hasFilters()) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="clear()">
+              مسح الفلاتر
+            </button>
+          }
+        </sg-empty-state>
+      } @else {
+        @for (r of items(); track r.id) {
+          <sg-request-card [request]="r" />
+        }
+        <sg-pagination
+          class="d-block mt-4"
+          [page]="filters().page"
+          [total]="total()"
+          (pageChange)="update({ page: $event })"
+        />
+      }
+    </section>
+  </div>
+</div>

@@ -11,6 +11,15 @@ export const routes: Routes = [
         pathMatch: 'full',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
+      {
+        path: 'requests',
+        loadChildren: () =>
+          import('./features/requests/requests.routes').then((m) => m.REQUESTS_ROUTES),
+      },
+      {
+        path: 'ads',
+        loadChildren: () => import('./features/ads/ads.routes').then((m) => m.ADS_ROUTES),
+      },
     ],
   },
   {
