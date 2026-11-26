@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth-guard';
 
 export const routes: Routes = [
   {
@@ -22,6 +23,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./core/layout/wizard-layout/wizard-layout').then((m) => m.WizardLayout),
     loadChildren: () => import('./features/signup/signup.routes').then((m) => m.SIGNUP_ROUTES),
+  },
+  {
+    path: 'onboarding',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./core/layout/wizard-layout/wizard-layout').then((m) => m.WizardLayout),
+    loadChildren: () =>
+      import('./features/onboarding/onboarding.routes').then((m) => m.ONBOARDING_ROUTES),
   },
   { path: '**', redirectTo: '' },
 ];

@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/auth/auth-service';
 import { COUNTRIES } from '../../../core/data/locations';
 import { FormField } from '../../../shared/ui/form-field/form-field';
 import { RegistrationStore } from '../../auth/registration-store';
+import { OnboardingStore } from '../../onboarding/onboarding-store';
 
 @Component({
   selector: 'sg-location-info',
@@ -19,6 +20,7 @@ export class LocationInfo {
   private readonly api = inject(AuthApiService);
   private readonly auth = inject(AuthService);
   private readonly store = inject(RegistrationStore);
+  private readonly onboarding = inject(OnboardingStore);
 
   private readonly saved = this.store.location();
 
@@ -80,8 +82,9 @@ export class LocationInfo {
         ...location,
       });
       this.auth.signIn(user);
+      this.onboarding.seedNationality(location.nationality);
       this.store.reset();
-      this.router.navigate(['/']); // الجزء ج: /onboarding
+      this.router.navigate([user.role === 'freelancer' ? '/onboarding' : '/']);
     } catch {
       this.serverError.set('تعذر إنشاء الحساب، حاول مرة أخرى');
     } finally {

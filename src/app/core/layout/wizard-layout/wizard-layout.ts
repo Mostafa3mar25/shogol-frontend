@@ -21,14 +21,26 @@ import { filter, map, startWith } from 'rxjs';
           aria-label="تقدم التسجيل"
           aria-valuemin="0"
           aria-valuemax="100"
-          [attr.aria-valuenow]="progress()"
+          [attr.aria-valuenow]="state().progress"
         >
-          <div class="sg-progress-fill" [style.width.%]="progress()"></div>
+          <div class="sg-progress-fill" [style.width.%]="state().progress"></div>
         </div>
       </header>
 
-      <main class="flex-grow-1 d-flex align-items-center justify-content-center p-3">
-        <div class="sg-card shadow-sm p-4 p-md-5 w-100" style="max-width: 480px">
+      <main
+        class="flex-grow-1 p-3"
+        [class.d-flex]="!state().wide"
+        [class.align-items-center]="!state().wide"
+        [class.justify-content-center]="!state().wide"
+      >
+        <div
+          class="w-100 mx-auto"
+          [class.sg-card]="!state().wide"
+          [class.shadow-sm]="!state().wide"
+          [class.p-4]="!state().wide"
+          [class.p-md-5]="!state().wide"
+          [style.max-width]="state().wide ? '1140px' : '480px'"
+        >
           <router-outlet />
         </div>
       </main>
@@ -49,16 +61,19 @@ import { filter, map, startWith } from 'rxjs';
 export class WizardLayout {
   private readonly router = inject(Router);
 
-  protected readonly progress = toSignal(
+  protected readonly state = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       startWith(null),
       map(() => {
         let route = this.router.routerState.snapshot.root;
         while (route.firstChild) route = route.firstChild;
-        return (route.data['progress'] as number | undefined) ?? 0;
+        return {
+          progress: (route.data['progress'] as number | undefined) ?? 0,
+          wide: (route.data['wide'] as boolean | undefined) ?? false,
+        };
       }),
     ),
-    { initialValue: 0 },
+    { initialValue: { progress: 0, wide: false } },
   );
 }

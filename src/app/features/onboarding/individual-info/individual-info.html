@@ -1,0 +1,68 @@
+<h1 class="h5 fw-bold text-center mb-4">معلومات الفرد</h1>
+
+<form [formGroup]="form" (ngSubmit)="next()" novalidate>
+  <fieldset class="mb-3">
+    <legend class="sg-label float-none">النوع</legend>
+    <div class="d-flex gap-4">
+      <div class="form-check">
+        <input
+          class="form-check-input"
+          type="radio"
+          id="g-male"
+          value="male"
+          formControlName="gender"
+        />
+        <label class="form-check-label" for="g-male">ذكر</label>
+      </div>
+      <div class="form-check">
+        <input
+          class="form-check-input"
+          type="radio"
+          id="g-female"
+          value="female"
+          formControlName="gender"
+        />
+        <label class="form-check-label" for="g-female">أنثى</label>
+      </div>
+    </div>
+  </fieldset>
+
+  <sg-form-field
+    label="رقم الهوية"
+    forId="nationalId"
+    [control]="form.controls.nationalId"
+    [messages]="{ pattern: 'رقم الهوية 10 أرقام ويبدأ بـ 1 أو 2' }"
+  >
+    <input
+      id="nationalId"
+      class="form-control"
+      formControlName="nationalId"
+      sgDigitsOnly="10"
+      placeholder="ادخل رقم الهوية"
+      autocomplete="off"
+    />
+  </sg-form-field>
+
+  <sg-form-field
+    label="الجنسية"
+    forId="nationality"
+    [required]="true"
+    [control]="form.controls.nationality"
+    [messages]="{ required: 'اختر الجنسية' }"
+  >
+    <select id="nationality" class="form-select" formControlName="nationality">
+      @for (c of countries; track c.code) {
+        <option [value]="c.code">{{ c.nationality }}</option>
+      }
+    </select>
+  </sg-form-field>
+
+  <sg-form-field label="صور الأعمال والشهادات" [control]="form.controls.files">
+    <sg-file-upload formControlName="files" />
+  </sg-form-field>
+
+  <div class="d-flex justify-content-between mt-4">
+    <button type="button" class="btn btn-primary px-5" (click)="back()">رجوع</button>
+    <button type="submit" class="btn btn-primary px-5">التالي</button>
+  </div>
+</form>

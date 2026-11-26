@@ -1,0 +1,37 @@
+<h1 class="h5 fw-bold text-center mb-4">معلومات الشركة (اختياري)</h1>
+
+<form [formGroup]="form" (ngSubmit)="next()" novalidate>
+  <sg-form-field
+    label="رقم السجل التجاري"
+    forId="crn"
+    [control]="form.controls.crn"
+    [messages]="{ pattern: 'السجل التجاري 10 أرقام' }"
+  >
+    <input
+      id="crn"
+      class="form-control"
+      formControlName="crn"
+      sgDigitsOnly="10"
+      placeholder="ادخل رقم السجل التجاري"
+      autocomplete="off"
+    />
+  </sg-form-field>
+
+  <sg-form-field label="الجنسية" forId="company-nationality">
+    <select id="company-nationality" class="form-select" formControlName="nationality">
+      <option value="">اختر الجنسية</option>
+      @for (c of countries; track c.code) {
+        <option [value]="c.code">{{ c.nationality }}</option>
+      }
+    </select>
+  </sg-form-field>
+
+  <sg-form-field label="صور الأعمال والشهادات">
+    <sg-file-upload formControlName="files" />
+  </sg-form-field>
+
+  <div class="d-flex justify-content-between mt-4">
+    <button type="button" class="btn btn-primary px-5" (click)="back()">رجوع</button>
+    <button type="submit" class="btn btn-primary px-5">{{ hasData() ? 'التالي' : 'تخطي' }}</button>
+  </div>
+</form>

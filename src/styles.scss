@@ -59,3 +59,30 @@
 .form-select.ng-invalid.ng-touched {
   border-color: var(--bs-danger);
 }
+
+.sg-label {
+  display: block;
+  margin-bottom: .4rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--sg-navy);
+}
+
+.sg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  max-width: 100%;
+  padding: .2rem .65rem;
+  font-size: .8rem;
+  color: var(--sg-navy);
+  background: #fff;
+  border: 1px solid var(--sg-border);
+  border-radius: 999px;
+
+  .sg-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+  button { border: 0; background: transparent; padding: 0; line-height: 1; color: var(--sg-muted); }
+  button:hover { color: var(--bs-danger, #dc3545); }
+}
+
+.sg-chip--teal { border-color: var(--sg-teal); color: var(--sg-teal); }

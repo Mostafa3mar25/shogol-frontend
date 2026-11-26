@@ -1,0 +1,59 @@
+<form [formGroup]="form" (ngSubmit)="next()" novalidate>
+  <sg-avatar-upload formControlName="avatar" class="mb-4" />
+
+  <h1 class="h5 fw-bold text-center mb-1">الاسم بالكامل</h1>
+  <p class="text-center text-secondary small mb-4">من فضلك استخدم اسمك الحقيقي</p>
+
+  <sg-form-field
+    label="اسم الفرد"
+    forId="displayName"
+    [required]="true"
+    [control]="form.controls.displayName"
+    [messages]="{ required: 'اكتب اسمك', minlength: 'الاسم 3 حروف على الأقل' }"
+  >
+    <input
+      id="displayName"
+      class="form-control"
+      formControlName="displayName"
+      placeholder="الاسم الأول والأخير"
+      autocomplete="name"
+    />
+  </sg-form-field>
+
+  <sg-form-field
+    label="الوصف المختصر"
+    forId="headline"
+    [control]="form.controls.headline"
+    [messages]="{ maxlength: 'الوصف طويل (60 حرفاً كحد أقصى)' }"
+  >
+    <input
+      id="headline"
+      class="form-control"
+      formControlName="headline"
+      placeholder="مثال: مطور ويب، خبير صيانة"
+    />
+  </sg-form-field>
+
+  <sg-form-field
+    label="نبذة عني"
+    forId="bio"
+    [control]="form.controls.bio"
+    [messages]="{ maxlength: 'النبذة أطول من المسموح' }"
+  >
+    <textarea
+      id="bio"
+      rows="4"
+      class="form-control"
+      formControlName="bio"
+      placeholder="اكتب نبذة"
+    ></textarea>
+    <div class="text-end small text-secondary mt-1" [class.text-danger]="bioLength() > bioMax">
+      {{ bioLength() }} / {{ bioMax }}
+    </div>
+  </sg-form-field>
+
+  <div class="d-flex justify-content-between mt-4">
+    <button type="button" class="btn btn-primary px-5" (click)="back()">رجوع</button>
+    <button type="submit" class="btn btn-primary px-5">التالي</button>
+  </div>
+</form>
