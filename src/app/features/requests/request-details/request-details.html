@@ -1,0 +1,239 @@
+<div class="container py-4">
+  <nav aria-label="مسار التنقل" class="small mb-3 d-flex align-items-center">
+    <a routerLink="/">الرئيسية</a>
+    <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+    <a routerLink="/requests">الطلبات</a>
+    @if (data(); as d) {
+      <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+      <span class="text-truncate">{{ d.title }}</span>
+    }
+  </nav>
+
+  @if (request.isLoading() && !data()) {
+    <div class="sg-card p-4 placeholder-glow">
+      <span class="placeholder col-6 mb-3 d-block"></span>
+      <span class="placeholder col-12 mb-2 d-block"></span>
+      <span class="placeholder col-10 d-block"></span>
+    </div>
+  } @else if (request.error()) {
+    <sg-empty-state
+      icon="bi-exclamation-triangle"
+      title="تعذر تحميل الطلب"
+      message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+    >
+      <button type="button" class="btn btn-primary btn-sm" (click)="request.reload()">
+        إعادة المحاولة
+      </button>
+    </sg-empty-state>
+  } @else if (data(); as d) {
+    <div class="row g-4">
+      <!-- الشريط الجانبي -->
+      <aside class="col-lg-3 order-2 order-lg-1">
+        <div class="sg-card p-3 mb-3">
+          <h2 class="sg-label mb-3">التفاصيل</h2>
+          <dl class="mb-0 small">
+            <div class="d-flex justify-content-between align-items-center py-1">
+              <dt class="fw-normal text-secondary">حالة الطلب</dt>
+              <dd class="mb-0">
+                <span class="badge" [class]="statusClass[d.status]">{{
+                  statusLabel[d.status]
+                }}</span>
+              </dd>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <dt class="fw-normal text-secondary">عدد العروض</dt>
+              <dd class="mb-0 fw-semibold">{{ d.offers.length }}</dd>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <dt class="fw-normal text-secondary">المكان</dt>
+              <dd class="mb-0 fw-semibold">{{ d.country }}، {{ d.city }}</dd>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <dt class="fw-normal text-secondary">تاريخ النشر</dt>
+              <dd class="mb-0 fw-semibold">{{ d.createdAt | timeAgo }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        @if (viewer() !== 'owner') {
+          <div class="sg-card p-3 mb-3">
+            <h2 class="sg-label mb-3">صاحب الطلب</h2>
+            <div class="d-flex align-items-center gap-2">
+              <span
+                class="rounded-circle bg-secondary-subtle text-secondary d-inline-flex align-items-center justify-content-center"
+                style="width: 40px; height: 40px"
+              >
+                <i class="bi bi-person-fill"></i>
+              </span>
+              <div>
+                <div class="small fw-bold">
+                  {{ d.owner.name }} <sg-flag class="ms-1" [code]="d.owner.countryCode" />
+                </div>
+                <div class="small text-secondary">
+                  {{ d.owner.headline }}
+                  @if (d.owner.online) {
+                    <span class="badge rounded-pill bg-success-subtle text-success ms-1">متصل</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="sg-card p-3 mb-3">
+          <h2 class="sg-label mb-3">مشاركة الطلب</h2>
+          <div class="d-flex gap-2">
+            @for (s of shareLinks(); track s.label) {
+              <a
+                [href]="s.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline-primary btn-sm"
+                [attr.aria-label]="'مشاركة عبر ' + s.label"
+              >
+                <i class="bi" [class]="s.icon"></i>
+              </a>
+            }
+          </div>
+        </div>
+
+        @if (viewer() === 'owner') {
+          <div class="d-grid gap-2">
+            @if (d.status !== 'closed') {
+              <button
+                type="button"
+                class="btn btn-outline-primary"
+                [disabled]="busy()"
+                (click)="toggleStop(d)"
+              >
+                <i
+                  class="bi me-1"
+                  [class]="d.status === 'open' ? 'bi-pause-circle' : 'bi-play-circle'"
+                ></i>
+                {{ d.status === 'open' ? 'إيقاف' : 'استئناف' }}
+              </button>
+            }
+            <a class="btn btn-primary" [routerLink]="['/requests', d.id, 'edit']">
+              <i class="bi bi-pencil-square me-1"></i>تعديل
+            </a>
+
+            @if (confirmingDelete()) {
+              <div
+                class="sg-card p-2 text-center small"
+                role="alertdialog"
+                aria-label="تأكيد الحذف"
+              >
+                <div class="mb-2">هل أنت متأكد من حذف الطلب؟</div>
+                <div class="d-flex gap-2 justify-content-center">
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    [disabled]="busy()"
+                    (click)="remove(d)"
+                  >
+                    نعم، احذف
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-light btn-sm"
+                    (click)="confirmingDelete.set(false)"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-light text-danger"
+                (click)="confirmingDelete.set(true)"
+              >
+                <i class="bi bi-trash me-1"></i>حذف
+              </button>
+            }
+          </div>
+        }
+      </aside>
+
+      <!-- المحتوى الأساسي -->
+      <section class="col-lg-9 order-1 order-lg-2">
+        <div class="sg-card p-4 mb-3">
+          <h1 class="h4 fw-bold mb-3">{{ d.title }}</h1>
+          <p class="text-secondary" style="white-space: pre-line">{{ d.description }}</p>
+          <div class="d-flex flex-wrap gap-2">
+            @for (t of d.tags; track t) {
+              <span class="sg-chip">{{ t }}</span>
+            }
+          </div>
+        </div>
+
+        @if (d.attachments.length) {
+          <div class="sg-card p-3 mb-4">
+            <h2 class="sg-label mb-3">الملفات المرفقة</h2>
+            <ul class="list-unstyled mb-0 d-grid gap-2">
+              @for (a of d.attachments; track a.name) {
+                <li class="d-flex align-items-center justify-content-between gap-2 small">
+                  <span class="text-truncate">
+                    <i class="bi bi-paperclip me-1"></i>{{ a.name }}
+                    <span class="text-secondary">({{ a.size }})</span>
+                  </span>
+                  <a
+                    [href]="a.url"
+                    download
+                    class="btn btn-outline-primary btn-sm"
+                    [attr.aria-label]="'تحميل ' + a.name"
+                  >
+                    <i class="bi bi-download"></i>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <!-- تقديم عرض: حسب نوع الزائر -->
+        @switch (viewer()) {
+          @case ('guest') {
+            <div class="alert alert-info mb-4" role="note">
+              <h2 class="h6 fw-bold">أضف عرضك الآن</h2>
+              ليمكنك أن تقدّم عرضاً لهذا الطلب، تأكد من
+              <a routerLink="/auth/login" [queryParams]="loginParams()">تسجيل الدخول</a> أولاً.
+            </div>
+          }
+          @case ('other') {
+            <div class="mb-4">
+              @if (d.status === 'open') {
+                <sg-offer-form [busy]="busy()" (submitted)="addOffer($event)" />
+              } @else {
+                <div class="alert alert-secondary mb-0" role="note">
+                  هذا الطلب لم يعد يستقبل عروضاً.
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <h2 class="h6 fw-bold mb-3">العروض المقدمة ({{ d.offers.length }})</h2>
+        @for (o of d.offers; track o.id) {
+          <sg-offer-card
+            [offer]="o"
+            [showPrice]="viewer() === 'owner'"
+            [canDecide]="viewer() === 'owner' && d.status !== 'closed'"
+            [busy]="busy()"
+            (decided)="decide(o.id, $event)"
+          />
+        } @empty {
+          <div class="text-secondary small">لا توجد عروض حتى الآن</div>
+        }
+      </section>
+    </div>
+  } @else {
+    <sg-empty-state
+      icon="bi-search"
+      title="الطلب غير موجود"
+      message="ربما تم حذفه أو أن الرابط غير صحيح"
+    >
+      <a routerLink="/requests" class="btn btn-primary btn-sm">كل الطلبات</a>
+    </sg-empty-state>
+  }
+</div>

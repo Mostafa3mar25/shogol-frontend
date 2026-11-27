@@ -1,3 +1,4 @@
+import { Freelancer } from './../../../core/models/ad.model';
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ChoiceCard } from '../../../shared/ui/choice-card/choice-card';
@@ -25,9 +26,9 @@ export class AccountType {
     { value: 'company', label: 'حساب شركة', icon: 'bi-building' },
   ];
 
-  protected pickRole(role: Role): void {
+  protected pickRole(role: Role): void {  // Freelancer
     this.store.role.set(role);
-    this.step.set('entity');
+    this.step.set('entity');  // فرد ام شركة
   }
 
   protected pickEntity(entity: Entity): void {

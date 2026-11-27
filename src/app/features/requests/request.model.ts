@@ -1,13 +1,16 @@
+export type RequestStatus = 'open' | 'stopped' | 'closed';
+export type OfferStatus = 'pending' | 'accepted' | 'rejected';
+
 export interface RequestItem {
   id: number;
   title: string;
   description: string;
   tags: string[];
-  skillIds: string[]; // معرّفات المهارات (نفس IDs في skills.ts)
+  skillIds: string[];
   city: string;
   offersCount: number;
   budget: number;
-  createdAt: string; // ISO، والـ Pipe بيحوّله لـ "قبل 30 دقيقة"
+  createdAt: string; // ISO
 }
 
 export interface RequestFilters {
@@ -15,4 +18,47 @@ export interface RequestFilters {
   skills: string[];
   city: string;
   page: number;
+}
+
+export interface Attachment {
+  name: string;
+  size: string;
+  url: string;
+}
+
+export interface RequestOwner {
+  id: number;
+  name: string;
+  countryCode: string;
+  headline: string;
+  online: boolean;
+}
+
+export interface Offer {
+  id: number;
+  freelancerName: string;
+  countryCode: string;
+  headline: string;
+  rating: number;
+  reviews: number;
+  price: number;
+  durationDays: number;
+  message: string;
+  createdAt: string;
+  status: OfferStatus;
+}
+
+/** اللي المشتغل بيكتبه في الفورم (الباقي بيتحط تلقائي) */
+export interface OfferInput {
+  price: number;
+  durationDays: number;
+  message: string;
+}
+
+export interface RequestDetail extends RequestItem {
+  status: RequestStatus;
+  country: string;
+  attachments: Attachment[];
+  owner: RequestOwner;
+  offers: Offer[];
 }

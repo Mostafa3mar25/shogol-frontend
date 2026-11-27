@@ -1,0 +1,72 @@
+<form class="sg-card p-3" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2 class="h6 fw-bold mb-3">أضف عرضك الآن</h2>
+
+  <div class="row">
+    <div class="col-md-6">
+      <sg-form-field
+        label="قيمة العرض (ريال)"
+        forId="o-price"
+        [required]="true"
+        [control]="form.controls.price"
+        [messages]="{ required: 'اكتب قيمة العرض', pattern: 'اكتب رقماً صحيحاً أكبر من صفر' }"
+      >
+        <input
+          id="o-price"
+          class="form-control"
+          formControlName="price"
+          sgDigitsOnly="7"
+          placeholder="1000"
+          autocomplete="off"
+        />
+      </sg-form-field>
+    </div>
+
+    <div class="col-md-6">
+      <sg-form-field
+        label="مدة التنفيذ (بالأيام)"
+        forId="o-days"
+        [required]="true"
+        [control]="form.controls.days"
+        [messages]="{ required: 'اكتب مدة التنفيذ', pattern: 'اكتب رقماً صحيحاً أكبر من صفر' }"
+      >
+        <input
+          id="o-days"
+          class="form-control"
+          formControlName="days"
+          sgDigitsOnly="3"
+          placeholder="10"
+          autocomplete="off"
+        />
+      </sg-form-field>
+    </div>
+  </div>
+
+  <sg-form-field
+    label="تفاصيل العرض"
+    forId="o-message"
+    [required]="true"
+    [control]="form.controls.message"
+    [messages]="{
+      required: 'اكتب تفاصيل عرضك',
+      minlength: 'التفاصيل 10 حروف على الأقل',
+      maxlength: 'التفاصيل أطول من المسموح',
+    }"
+  >
+    <textarea
+      id="o-message"
+      rows="4"
+      class="form-control"
+      formControlName="message"
+      placeholder="عرّف بنفسك واشرح كيف ستنفذ العمل"
+    ></textarea>
+  </sg-form-field>
+
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-primary px-5" [disabled]="busy()">
+      @if (busy()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      إرسال العرض
+    </button>
+  </div>
+</form>

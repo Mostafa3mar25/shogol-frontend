@@ -5,5 +5,9 @@ export const REQUESTS_ROUTES: Routes = [
     path: '',
     loadComponent: () => import('./requests-list/requests-list').then((m) => m.RequestsList),
   },
-  // لاحقاً: { path: ':id', ... } لصفحة تفاصيل الطلب
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./request-details/request-details').then((m) => m.RequestDetailsPage),
+  },
 ];

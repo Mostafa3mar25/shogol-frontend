@@ -1,9 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Paged } from '../../core/models/paged';
 import { normalizeArabic } from '../../shared/utils/text';
-import { RequestFilters, RequestItem } from './request.model';
+import {
+  OfferInput,
+  RequestDetail,
+  RequestFilters,
+  RequestItem,
+  RequestStatus,
+} from './request.model';
 
 const PAGE_SIZE = 10;
+const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 const SAMPLES = [
   {
@@ -27,10 +34,11 @@ const SAMPLES = [
 ];
 
 const CITIES = ['الرياض', 'جدة', 'الدمام', 'مكة المكرمة', 'المدينة المنورة'];
+const FREELANCERS = ['عدنان السوري', 'مها الحربي', 'خالد العتيبي', 'سارة القحطاني', 'يوسف الغامدي'];
 const DESCRIPTION =
   'أبحث عن مشتغل لديه خبرة في المجال وقادر على التسليم في الوقت المحدد. التفاصيل الكاملة عند التواصل.';
 
-// 37 طلب بدل 10 عشان نجرّب الترقيم فعلاً (4 صفحات). الأحدث أولاً (id=1)
+// 37 طلب، الأحدث أولاً (id=1)
 const MOCK: RequestItem[] = Array.from({ length: 37 }, (_, i) => {
   const s = SAMPLES[i % SAMPLES.length];
   return {
@@ -46,17 +54,58 @@ const MOCK: RequestItem[] = Array.from({ length: 37 }, (_, i) => {
   };
 });
 
+/** بيحوّل طلب القائمة لتفاصيل كاملة (بيانات تجريبية) */
+function buildDetail(r: RequestItem): RequestDetail {
+  return {
+    ...r,
+    status: 'open',
+    country: 'السعودية',
+    attachments: [
+      { name: 'ملخص المشروع.xlsx', size: '120 KB', url: '#' },
+      { name: 'التصميم المبدئي.png', size: '340 KB', url: '#' },
+    ],
+    // الطلبات الفردية صاحبها المستخدم رقم 1 (اللي بيدخل بتسجيل الدخول التجريبي)
+    owner: {
+      id: r.id % 2 === 1 ? 1 : 7,
+      name: 'محمد صالح',
+      countryCode: 'sa',
+      headline: 'مبرمج',
+      online: r.id % 3 === 0,
+    },
+    offers: Array.from({ length: r.offersCount }, (_, k): RequestDetail['offers'][number] => ({
+      id: r.id * 100 + k + 1,
+      freelancerName: FREELANCERS[(r.id + k) % FREELANCERS.length],
+      countryCode: 'sa',
+      headline: 'مبرمج',
+      rating: 4.2,
+      reviews: 22,
+      price: 800 + k * 200,
+      durationDays: 7 + k * 3,
+      message:
+        'لدي خبرة واسعة في هذا النوع من المشاريع، ويمكنني البدء فوراً وتسليم العمل خلال المدة المحددة.',
+      createdAt: new Date(Date.now() - (k + 1) * 90 * 60_000).toISOString(),
+      status: 'pending',
+    })),
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class RequestsService {
+  /** حالة الطلبات اللي اتفتحت أو اتعدّلت (بديل قاعدة البيانات) */
+  private readonly details = new Map<number, RequestDetail>();
+  private readonly deleted = new Set<number>();
+
+  // ---------- القائمة ----------
+
   async search(f: RequestFilters): Promise<Paged<RequestItem>> {
-    await new Promise((resolve) => setTimeout(resolve, 400)); // نحاكي زمن الشبكة
+    await delay(400);
 
     const q = normalizeArabic(f.q);
     const city = normalizeArabic(f.city);
 
-    // كل شرط بيتجاهل نفسه لو الفلتر فاضي (!q يعني: مفيش بحث، فعدّي)
     const matched = MOCK.filter(
       (r) =>
+        !this.deleted.has(r.id) &&
         (!q || normalizeArabic(`${r.title} ${r.description} ${r.tags.join(' ')}`).includes(q)) &&
         (!f.skills.length || r.skillIds.some((id) => f.skills.includes(id))) &&
         (!city || normalizeArabic(r.city).includes(city)),
@@ -64,10 +113,75 @@ export class RequestsService {
 
     const start = (f.page - 1) * PAGE_SIZE;
     return {
-      items: matched.slice(start, start + PAGE_SIZE),
+      // عدد العروض بيتحدث لو اتقدم عرض جديد
+      items: matched
+        .slice(start, start + PAGE_SIZE)
+        .map((r) => ({
+          ...r,
+          offersCount: this.details.get(r.id)?.offers.length ?? r.offersCount,
+        })),
       total: matched.length,
       page: f.page,
       pageSize: PAGE_SIZE,
     };
+  }
+
+  // ---------- التفاصيل ----------
+
+  async getById(id: number): Promise<RequestDetail | null> {
+    await delay(300);
+    if (this.deleted.has(id)) return null;
+
+    let d = this.details.get(id);
+    if (!d) {
+      const base = MOCK.find((r) => r.id === id);
+      if (!base) return null;
+      d = buildDetail(base);
+      this.details.set(id, d);
+    }
+    return structuredClone(d); // نسخة جديدة كل مرة، عشان الـ Signal يلاحظ التغيير
+  }
+
+  addOffer(id: number, o: OfferInput, freelancerName: string): Promise<void> {
+    return this.mutate(id, 500, (d) => {
+      d.offers.unshift({
+        id: Date.now(),
+        freelancerName,
+        countryCode: 'sa',
+        headline: 'مشتغل',
+        rating: 0,
+        reviews: 0,
+        ...o, // price و durationDays و message
+        createdAt: new Date().toISOString(),
+        status: 'pending',
+      });
+    });
+  }
+
+  setOfferStatus(id: number, offerId: number, status: 'accepted' | 'rejected'): Promise<void> {
+    return this.mutate(id, 400, (d) => {
+      const offer = d.offers.find((o) => o.id === offerId);
+      if (!offer) return;
+      offer.status = status;
+      if (status === 'accepted') d.status = 'closed'; // قبول عرض يقفل الطلب
+    });
+  }
+
+  setStatus(id: number, status: RequestStatus): Promise<void> {
+    return this.mutate(id, 300, (d) => {
+      d.status = status;
+    });
+  }
+
+  async remove(id: number): Promise<void> {
+    await delay(400);
+    this.deleted.add(id);
+  }
+
+  /** نمط مشترك: استنى شوية (الشبكة)، وعدّل الطلب لو موجود */
+  private async mutate(id: number, ms: number, fn: (d: RequestDetail) => void): Promise<void> {
+    await delay(ms);
+    const d = this.details.get(id);
+    if (d) fn(d);
   }
 }

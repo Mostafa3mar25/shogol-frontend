@@ -1,0 +1,117 @@
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth-service';
+import { TimeAgo } from '../../../shared/pipes/time-ago';
+import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
+import { Flag } from '../../../shared/ui/flag/flag';
+import { OfferCard } from '../components/offer-card/offer-card';
+import { OfferForm } from '../components/offer-form/offer-form';
+import { OfferInput, RequestDetail, RequestStatus } from '../request.model';
+import { RequestsService } from '../requests-service';
+
+@Component({
+  selector: 'sg-request-details',
+  imports: [RouterLink, EmptyState, Flag, TimeAgo, OfferCard, OfferForm],
+  templateUrl: './request-details.html',
+})
+export class RequestDetailsPage {
+  private readonly service = inject(RequestsService);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly doc = inject(DOCUMENT);
+
+  /** من الـ URL: /requests/:id (بفضل withComponentInputBinding)، وبيجي كنص */
+  readonly id = input.required<string>();
+
+  protected readonly request = resource({
+    params: () => Number(this.id()),
+    loader: ({ params }) => this.service.getById(params),
+  });
+
+  protected readonly data = computed(() => this.request.value() ?? null);
+
+  protected readonly viewer = computed<'guest' | 'owner' | 'other'>(() => {
+    const user = this.auth.user();
+    if (!user) return 'guest';
+    return this.data()?.owner.id === user.id ? 'owner' : 'other';
+  });
+
+  protected readonly busy = signal(false);
+  protected readonly confirmingDelete = signal(false);
+
+  protected readonly loginParams = computed(() => ({ returnUrl: `/requests/${this.id()}` }));
+
+  protected readonly statusLabel: Record<RequestStatus, string> = {
+    open: 'مفتوح',
+    stopped: 'متوقف',
+    closed: 'مغلق',
+  };
+  protected readonly statusClass: Record<RequestStatus, string> = {
+    open: 'bg-success-subtle text-success',
+    stopped: 'bg-warning-subtle text-warning-emphasis',
+    closed: 'bg-secondary-subtle text-secondary',
+  };
+
+  /** روابط المشاركة (encodeURIComponent عشان أي رموز في العنوان ما تكسرش الرابط) */
+  protected readonly shareLinks = computed(() => {
+    const url = encodeURIComponent(this.doc.location.href);
+    const text = encodeURIComponent(this.data()?.title ?? '');
+    return [
+      {
+        icon: 'bi-facebook',
+        label: 'فيسبوك',
+        href: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      },
+      {
+        icon: 'bi-twitter-x',
+        label: 'إكس',
+        href: `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
+      },
+      {
+        icon: 'bi-linkedin',
+        label: 'لينكدإن',
+        href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+      },
+      { icon: 'bi-whatsapp', label: 'واتساب', href: `https://wa.me/?text=${text}%20${url}` },
+    ];
+  });
+
+  /** أي تعديل: اقفل الأزرار، نفّذ، وبعدين أعد تحميل الصفحة بالبيانات الجديدة */
+  private async act(fn: () => Promise<unknown>): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    try {
+      await fn();
+      this.request.reload();
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected toggleStop(d: RequestDetail): void {
+    void this.act(() => this.service.setStatus(d.id, d.status === 'open' ? 'stopped' : 'open'));
+  }
+
+  protected decide(offerId: number, status: 'accepted' | 'rejected'): void {
+    const d = this.data();
+    if (d) void this.act(() => this.service.setOfferStatus(d.id, offerId, status));
+  }
+
+  protected addOffer(offer: OfferInput): void {
+    const d = this.data();
+    const user = this.auth.user();
+    if (d && user) void this.act(() => this.service.addOffer(d.id, offer, user.name));
+  }
+
+  protected async remove(d: RequestDetail): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    try {
+      await this.service.remove(d.id);
+      await this.router.navigate(['/requests']);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
