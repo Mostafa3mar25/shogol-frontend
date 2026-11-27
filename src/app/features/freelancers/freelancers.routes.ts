@@ -6,5 +6,9 @@ export const FREELANCERS_ROUTES: Routes = [
     loadComponent: () =>
       import('./freelancers-list/freelancers-list').then((m) => m.FreelancersList),
   },
-  // لاحقاً: { path: ':id', ... } لبروفايل المشتغل
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./freelancer-profile/freelancer-profile').then((m) => m.FreelancerProfilePage),
+  },
 ];

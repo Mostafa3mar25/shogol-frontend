@@ -1,0 +1,55 @@
+.sg-cover { position: relative; height: 190px; background: var(--sg-navy); }
+
+.sg-cover-btn {
+  width: 34px; height: 34px; border: 0; border-radius: .5rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--sg-teal); color: #fff;
+}
+
+.sg-toast { align-self: center; padding: .25rem .6rem; font-size: .8rem; border-radius: .5rem; background: #fff; }
+
+.sg-menu {
+  position: absolute; top: calc(100% + .4rem); inset-inline-end: 0; z-index: 5; min-width: 12rem;
+  padding: .25rem; background: #fff; border: 1px solid var(--sg-border);
+  border-radius: .6rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+}
+.sg-menu-item {
+  display: flex; align-items: center; width: 100%; padding: .5rem .75rem;
+  border: 0; border-radius: .4rem; background: transparent; text-align: start;
+  &:hover { background: var(--sg-bg); }
+}
+
+// الصورة تطلع نص فوق الغلاف ونص جوه الكارت
+.sg-avatar {
+  position: relative; width: 96px; height: 96px; margin: -4.5rem auto 1rem;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; color: var(--sg-muted); font-size: 3.5rem;
+  border: 1px solid var(--sg-border); border-radius: .75rem;
+  img { width: 100%; height: 100%; object-fit: cover; border-radius: .75rem; }
+}
+.sg-online {
+  position: absolute; bottom: -4px; inset-inline-start: -4px; width: 16px; height: 16px;
+  border-radius: 50%; background: #2fb344; border: 2px solid #fff;
+}
+
+.sg-progress { --bs-progress-bar-bg: var(--sg-teal); height: 8px; }
+.sg-stats { background: var(--sg-bg); }
+.sg-sec { padding: 1rem; border-top: 1px solid var(--sg-border); }
+
+.sg-contact-btn {
+  width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--sg-teal); border: 1px solid var(--sg-teal); border-radius: .5rem; text-decoration: none;
+  &:hover { background: var(--sg-teal); color: #fff; }
+}
+
+.sg-site {
+  padding: .4rem .8rem; font-size: .8rem; font-weight: 600; color: #fff;
+  background: var(--sg-navy); border-radius: .5rem; text-decoration: none;
+}
+
+.sg-shot {
+  width: min(420px, 80%); aspect-ratio: 16 / 10; overflow: hidden;
+  background: #e9edf1; border-radius: .75rem;
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+.sg-ad { width: 300px; }

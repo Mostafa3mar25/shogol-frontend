@@ -97,3 +97,23 @@
   border-color: var(--sg-teal);
   box-shadow: 0 0 0 .2rem rgba(30, 170, 173, .15);
 }
+// عنوان قسم بخط تيل صغير تحته (من التصميم)
+.sg-h {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sg-navy);
+  margin-bottom: .9rem;
+
+  &::after {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 3px;
+    margin-top: .35rem;
+    background: var(--sg-teal);
+    border-radius: 2px;
+  }
+}
+
+// أي عنصر جوه <sg-carousel> لازم ياخد الكلاس ده
+.sg-slide { flex: 0 0 auto; scroll-snap-align: start; }

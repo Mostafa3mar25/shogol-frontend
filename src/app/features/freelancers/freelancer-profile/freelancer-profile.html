@@ -1,0 +1,356 @@
+@if (profile.isLoading() && !data()) {
+  <div class="sg-cover"></div>
+  <div class="container py-4 placeholder-glow">
+    <span class="placeholder col-4 mb-3 d-block"></span>
+    <span class="placeholder col-12 d-block"></span>
+  </div>
+} @else if (profile.error()) {
+  <div class="container py-5">
+    <sg-empty-state
+      icon="bi-exclamation-triangle"
+      title="تعذر تحميل الملف الشخصي"
+      message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+    >
+      <button type="button" class="btn btn-primary btn-sm" (click)="profile.reload()">
+        إعادة المحاولة
+      </button>
+    </sg-empty-state>
+  </div>
+} @else if (data(); as p) {
+  <!-- الغلاف + أزرار المشاركة والقائمة -->
+  <div class="sg-cover">
+    <div class="container h-100 d-flex justify-content-end align-items-start gap-2 pt-3">
+      @if (copied()) {
+        <span class="sg-toast" role="status">تم نسخ الرابط</span>
+      }
+
+      <button type="button" class="sg-cover-btn" aria-label="مشاركة الملف الشخصي" (click)="share()">
+        <i class="bi bi-share"></i>
+      </button>
+
+      <div class="position-relative" (keydown.escape)="menuOpen.set(false)">
+        <button
+          type="button"
+          class="sg-cover-btn"
+          aria-label="المزيد"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          <i class="bi bi-three-dots-vertical"></i>
+        </button>
+        @if (menuOpen()) {
+          <ul class="sg-menu list-unstyled m-0" role="menu">
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                class="sg-menu-item"
+                (click)="menuOpen.set(false); qrOpen.set(true)"
+              >
+                <i class="bi bi-qr-code-scan me-2"></i>أظهر رمز الـ QR
+              </button>
+            </li>
+          </ul>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="container pt-4 pb-5">
+    @if (hired()) {
+      <div class="alert alert-success" role="status">
+        تم إرسال طلبك إلى {{ p.name }}، وسيتواصل معك قريباً.
+      </div>
+    }
+
+    <div class="row g-4">
+      <!-- الشريط الجانبي (على اليمين) -->
+      <aside class="col-lg-4">
+        <div class="sg-card">
+          <div class="p-3 border-bottom">
+            <div class="sg-avatar">
+              @if (p.avatar; as src) {
+                <img [src]="src" alt="" />
+              } @else {
+                <i class="bi bi-person-fill"></i>
+              }
+              @if (p.online) {
+                <span class="sg-online"><span class="visually-hidden">متصل الآن</span></span>
+              }
+            </div>
+
+            <h1 class="h6 fw-bold text-center mb-0">
+              {{ p.name }} <sg-flag class="ms-1" [code]="p.countryCode" />
+            </h1>
+            <div class="small text-secondary text-center mb-3">{{ p.headline }}</div>
+
+            <ul class="list-unstyled small mb-3 d-grid gap-1">
+              <li>
+                <i class="bi bi-geo-alt-fill text-primary me-1"></i>{{ p.country }}، {{ p.city }}
+              </li>
+              @if (canSeeContact()) {
+                <li>
+                  <i class="bi bi-envelope-fill text-primary me-1"></i
+                  ><span dir="ltr">{{ p.email }}</span>
+                </li>
+                <li>
+                  <i class="bi bi-telephone-fill text-primary me-1"></i
+                  ><span dir="ltr">{{ p.phone }}</span>
+                </li>
+              }
+              <li class="text-secondary">
+                @if (p.online) {
+                  متصل الآن
+                } @else {
+                  آخر تواجد {{ p.lastSeenAt | timeAgo }}
+                }
+              </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+              <div
+                class="progress flex-grow-1 sg-progress"
+                role="progressbar"
+                aria-label="اكتمال الملف الشخصي"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="p.completion"
+              >
+                <div class="progress-bar" [style.width.%]="p.completion"></div>
+              </div>
+              <span class="small fw-semibold">{{ p.completion }}%</span>
+            </div>
+          </div>
+
+          <div class="row row-cols-2 row-cols-sm-4 row-cols-lg-2 g-0 text-center small sg-stats">
+            @for (s of statItems(); track s.label) {
+              <div class="col p-2">
+                <i class="bi text-primary d-block mb-1" [class]="s.icon"></i>
+                <div class="text-secondary">{{ s.label }}</div>
+                <strong>{{ s.value }}</strong>
+              </div>
+            }
+          </div>
+
+          <section class="sg-sec">
+            <h2 class="sg-h">التواصل</h2>
+            <div class="d-flex flex-wrap gap-2">
+              @if (canSeeContact()) {
+                <a
+                  class="sg-contact-btn"
+                  [href]="'https://wa.me/' + phoneDigits()"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="واتساب"
+                >
+                  <i class="bi bi-whatsapp"></i>
+                </a>
+                <a
+                  class="sg-contact-btn"
+                  [href]="'mailto:' + p.email"
+                  aria-label="إرسال بريد إلكتروني"
+                >
+                  <i class="bi bi-envelope"></i>
+                </a>
+                <a class="sg-contact-btn" [href]="'tel:+' + phoneDigits()" aria-label="اتصال">
+                  <i class="bi bi-telephone"></i>
+                </a>
+              }
+
+              @if (viewer() === 'owner') {
+                <a routerLink="/account/edit" class="btn btn-outline-primary flex-grow-1">
+                  <i class="bi bi-pencil-square me-1"></i>تعديل حسابي
+                </a>
+              } @else {
+                <button type="button" class="btn btn-outline-primary flex-grow-1" (click)="hire()">
+                  <i class="bi bi-briefcase me-1"></i>شغّلني
+                </button>
+              }
+            </div>
+            @if (!canSeeContact()) {
+              <p class="small text-secondary mt-2 mb-0">
+                <a routerLink="/auth/login" [queryParams]="loginParams()">سجّل الدخول</a> لعرض بيانات
+                التواصل.
+              </p>
+            }
+          </section>
+
+          @if (skills().length) {
+            <section class="sg-sec">
+              <h2 class="sg-h">مجالات الاختصاص</h2>
+              <div class="d-flex flex-wrap gap-2">
+                @for (s of skills(); track s) {
+                  <span class="sg-chip sg-chip--teal">{{ s }}</span>
+                }
+              </div>
+            </section>
+          }
+
+          @if (p.credentials.length) {
+            <section class="sg-sec">
+              <h2 class="sg-h">الشهادات والدورات</h2>
+              <ul class="list-unstyled mb-0 d-grid gap-2">
+                @for (c of p.credentials; track c.id) {
+                  <li class="d-flex align-items-center justify-content-between gap-2 small">
+                    <span>{{ c.title }}</span>
+                    <sg-level [value]="c.level" [label]="c.title" />
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (p.languages.length) {
+            <section class="sg-sec">
+              <h2 class="sg-h">اللغات</h2>
+              <ul class="list-unstyled mb-0 d-grid gap-2">
+                @for (l of p.languages; track l.id) {
+                  <li class="d-flex align-items-center justify-content-between gap-2 small">
+                    <span>{{ l.name }}</span>
+                    <sg-level [value]="l.level" [label]="l.name" />
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (p.verifications.length) {
+            <section class="sg-sec">
+              <h2 class="sg-h">توثيقات</h2>
+              <ul class="list-unstyled mb-0 d-grid gap-2 small">
+                @for (v of p.verifications; track v.label) {
+                  <li>
+                    <i
+                      class="bi me-1"
+                      [class]="
+                        v.verified
+                          ? 'bi-patch-check-fill text-success'
+                          : 'bi-x-circle text-secondary'
+                      "
+                    ></i>
+                    {{ v.label }}
+                    <span class="visually-hidden">{{ v.verified ? '(موثّق)' : '(غير موثّق)' }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (p.badges.length) {
+            <section class="sg-sec">
+              <h2 class="sg-h">أوسمة</h2>
+              <ul class="list-unstyled mb-0 d-flex flex-wrap gap-3 small text-center">
+                @for (b of p.badges; track b.label) {
+                  <li>
+                    <i class="bi fs-3 d-block" style="color: var(--sg-yellow)" [class]="b.icon"></i
+                    >{{ b.label }}
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (p.externalSites.length) {
+            <section class="sg-sec">
+              <h2 class="sg-h">مواقع شغلي الأخرى</h2>
+              <div class="d-flex flex-wrap gap-2">
+                @for (s of p.externalSites; track s.url) {
+                  <a [href]="s.url" target="_blank" rel="noopener noreferrer" class="sg-site">{{
+                    s.name
+                  }}</a>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      </aside>
+
+      <!-- المحتوى الأساسي -->
+      <section class="col-lg-8">
+        <div class="sg-card p-4 mb-3">
+          <h2 class="sg-h">نبذة عني</h2>
+          <p class="text-secondary mb-4" style="white-space: pre-line">{{ p.bio }}</p>
+
+          <h2 class="sg-h">التقييمات</h2>
+          <ul class="list-unstyled mb-4 d-grid gap-2">
+            @for (r of p.ratingBreakdown; track r.label) {
+              <li class="d-flex align-items-center justify-content-between gap-3">
+                <span class="small">{{ r.label }}</span>
+                <span class="d-flex align-items-center gap-2 fs-5">
+                  <sg-rating [value]="r.value" mode="stars" />
+                  <span class="small text-secondary">{{ r.value.toFixed(1) }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+
+          <h2 class="sg-h">الآراء والتعليقات</h2>
+          @if (p.comments.length) {
+            <div class="row row-cols-1 row-cols-md-2 g-3 mb-3">
+              @for (c of pagedComments(); track c.id) {
+                <div class="col"><sg-review-card [review]="c" /></div>
+              }
+            </div>
+            <sg-pagination
+              [page]="reviewPage()"
+              [total]="p.comments.length"
+              [pageSize]="reviewsPerPage"
+              (pageChange)="reviewPage.set($event)"
+            />
+          } @else {
+            <p class="small text-secondary mb-0">لا توجد آراء حتى الآن</p>
+          }
+        </div>
+
+        @if (p.portfolio.length) {
+          <div class="sg-card p-4 mb-3">
+            <h2 class="sg-h">صور الأعمال والشهادات</h2>
+            <sg-carousel label="صور الأعمال والشهادات">
+              @for (img of p.portfolio; track img.id) {
+                <figure class="sg-slide sg-shot m-0">
+                  <img
+                    #im
+                    [src]="img.url"
+                    [alt]="img.alt"
+                    loading="lazy"
+                    (error)="im.hidden = true"
+                  />
+                </figure>
+              }
+            </sg-carousel>
+          </div>
+        }
+
+        @if (p.ads.length) {
+          <div class="sg-card p-4">
+            <h2 class="sg-h">إعلاناتي</h2>
+            <sg-carousel label="إعلانات المشتغل">
+              @for (ad of p.ads; track ad.id) {
+                <div class="sg-slide sg-ad"><sg-ad-card [ad]="ad" /></div>
+              }
+            </sg-carousel>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+
+  <sg-qr-dialog [(open)]="qrOpen" [url]="profileUrl()" [name]="p.name" [headline]="p.headline" />
+  <sg-hire-dialog
+    [(open)]="hireOpen"
+    [freelancerName]="p.name"
+    [busy]="hiring()"
+    (submitted)="sendHire($event)"
+  />
+} @else {
+  <div class="container py-5">
+    <sg-empty-state
+      icon="bi-person-x"
+      title="الملف الشخصي غير موجود"
+      message="ربما تم حذفه أو أن الرابط غير صحيح"
+    >
+      <a routerLink="/freelancers" class="btn btn-primary btn-sm">كل المشتغلين</a>
+    </sg-empty-state>
+  </div>
+}

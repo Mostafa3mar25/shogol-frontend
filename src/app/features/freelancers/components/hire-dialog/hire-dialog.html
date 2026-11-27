@@ -1,0 +1,44 @@
+<sg-modal [(open)]="open" label="شغّلني">
+  <h2 class="h6 fw-bold mb-1">اطلب خدمة من {{ freelancerName() }}</h2>
+  <p class="small text-secondary mb-3">اكتب المهمة التي تحتاجها وسيصل طلبك إلى المشتغل مباشرة.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <sg-form-field
+      label="عنوان المهمة"
+      forId="h-subject"
+      [required]="true"
+      [control]="form.controls.subject"
+      [messages]="{ required: 'اكتب عنوان المهمة', minlength: 'العنوان 5 حروف على الأقل' }"
+    >
+      <input
+        id="h-subject"
+        class="form-control"
+        formControlName="subject"
+        placeholder="مثال: تصميم موقع تعريفي لشركتي"
+      />
+    </sg-form-field>
+
+    <sg-form-field
+      label="تفاصيل المهمة"
+      forId="h-details"
+      [required]="true"
+      [control]="form.controls.details"
+      [messages]="{ required: 'اكتب تفاصيل المهمة', minlength: 'التفاصيل 10 حروف على الأقل' }"
+    >
+      <textarea
+        id="h-details"
+        rows="4"
+        class="form-control"
+        formControlName="details"
+        placeholder="اشرح ما تحتاجه والميزانية والمدة المتوقعة"
+      ></textarea>
+    </sg-form-field>
+
+    <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">
+      @if (busy()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      إرسال الطلب
+    </button>
+  </form>
+</sg-modal>
