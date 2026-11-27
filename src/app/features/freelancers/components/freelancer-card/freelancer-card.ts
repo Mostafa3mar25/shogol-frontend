@@ -4,26 +4,20 @@ import { SKILL_BY_ID } from '../../../../core/data/skills';
 import { Flag } from '../../../../shared/ui/flag/flag';
 import { Rating } from '../../../../shared/ui/rating/rating';
 import { FreelancerItem } from '../../freelancer.model';
+import { Avatar } from '../../../../shared/ui/avatar/avatar';
 
 @Component({
   selector: 'sg-freelancer-card',
-  imports: [RouterLink, Flag, Rating],
+  imports: [RouterLink, Flag, Rating, Avatar],
   template: `
     <article class="sg-card p-3 mb-3">
       <div class="d-flex gap-3">
         <a
           [routerLink]="['/freelancers', freelancer().id]"
-          class="sg-avatar"
+          class="flex-shrink-0"
           [attr.aria-label]="'الملف الشخصي لـ ' + freelancer().name"
         >
-          @if (freelancer().avatar; as src) {
-            <img [src]="src" alt="" />
-          } @else {
-            <i class="bi bi-person-fill"></i>
-          }
-          @if (freelancer().online) {
-            <span class="sg-online"><span class="visually-hidden">متصل الآن</span></span>
-          }
+          <sg-avatar [src]="freelancer().avatar" [online]="freelancer().online" [size]="64" />
         </a>
 
         <div class="sg-body flex-grow-1">
@@ -73,36 +67,11 @@ import { FreelancerItem } from '../../freelancer.model';
     </article>
   `,
   styles: `
-    .sg-avatar {
-      position: relative;
-      flex-shrink: 0;
-      width: 64px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #e9edf1;
-      color: var(--sg-muted);
-      border-radius: 0.6rem;
-      font-size: 2rem;
-      text-decoration: none;
-    }
     .sg-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 0.6rem;
-    }
-
-    .sg-online {
-      position: absolute;
-      bottom: -3px;
-      inset-inline-end: -3px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #2fb344;
-      border: 2px solid #fff;
     }
 
     .sg-body {

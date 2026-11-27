@@ -1,0 +1,28 @@
+// الصورة تطلع نصها فوق الغلاف
+.sg-avatar-wrap { display: flex; justify-content: center; margin: -4.5rem 0 .75rem; }
+
+.sg-cam {
+  position: absolute; bottom: -10px; inset-inline-end: -10px;
+  width: 30px; height: 30px; border: 0; border-radius: .5rem;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--sg-navy); color: #fff; font-size: .85rem;
+}
+
+.sg-progress { --bs-progress-bar-bg: var(--sg-teal); height: 8px; }
+
+.sg-state {
+  padding: .15rem .75rem; border: 0; border-radius: 999px;
+  font-size: .75rem; font-weight: 600; background: #fde8ec; color: #d6336c;
+  &.on { background: #e1f6e8; color: #1f8f3a; }
+  &:disabled { opacity: .6; }
+}
+
+.sg-nav-link {
+  display: flex; align-items: center; gap: .6rem; padding: .65rem 1rem;
+  color: #444; text-decoration: none; border-top: 1px solid var(--sg-border);
+  i { color: var(--sg-navy); }
+  &:hover { background: var(--sg-bg); }
+  &.active { font-weight: 700; color: var(--sg-navy); background: var(--sg-bg); }
+}
+
+.sg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sg-yellow); }

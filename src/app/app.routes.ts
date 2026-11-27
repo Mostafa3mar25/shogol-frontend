@@ -21,6 +21,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/ads/ads.routes').then((m) => m.ADS_ROUTES),
       },
       {
+  path: 'account',
+  canActivate: [authGuard],
+  loadChildren: () => import('./features/account/account.routes').then(m => m.ACCOUNT_ROUTES),
+},
+      {
         path: 'freelancers',
         loadChildren: () =>
           import('./features/freelancers/freelancers.routes').then((m) => m.FREELANCERS_ROUTES),

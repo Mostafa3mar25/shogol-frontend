@@ -16,6 +16,7 @@ import { QrDialog } from '../components/qr-dialog/qr-dialog';
 import { ReviewCard } from '../components/review-card/review-card';
 import { HireRequest } from '../freelancer.model';
 import { FreelancersService } from '../freelancers-service';
+import { Avatar } from '../../../shared/ui/avatar/avatar';
 
 @Component({
   selector: 'sg-freelancer-profile',
@@ -32,6 +33,7 @@ import { FreelancersService } from '../freelancers-service';
     HireDialog,
     QrDialog,
     ReviewCard,
+    Avatar,
   ],
   templateUrl: './freelancer-profile.html',
   styleUrl: './freelancer-profile.scss',

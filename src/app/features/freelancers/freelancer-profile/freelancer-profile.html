@@ -69,15 +69,8 @@
       <aside class="col-lg-4">
         <div class="sg-card">
           <div class="p-3 border-bottom">
-            <div class="sg-avatar">
-              @if (p.avatar; as src) {
-                <img [src]="src" alt="" />
-              } @else {
-                <i class="bi bi-person-fill"></i>
-              }
-              @if (p.online) {
-                <span class="sg-online"><span class="visually-hidden">متصل الآن</span></span>
-              }
+            <div class="sg-avatar-wrap">
+              <sg-avatar [src]="p.avatar" [online]="p.online" [size]="96" />
             </div>
 
             <h1 class="h6 fw-bold text-center mb-0">

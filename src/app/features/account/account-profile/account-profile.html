@@ -1,0 +1,133 @@
+@if (me.isLoading() && !data()) {
+  <div class="sg-card p-4 placeholder-glow">
+    <span class="placeholder col-4 mb-3 d-block"></span>
+    <span class="placeholder col-12 d-block mb-2"></span>
+    <span class="placeholder col-10 d-block"></span>
+  </div>
+} @else if (me.error()) {
+  <div class="sg-card">
+    <sg-empty-state
+      icon="bi-exclamation-triangle"
+      title="تعذر تحميل بيانات حسابك"
+      message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+    >
+      <button type="button" class="btn btn-primary btn-sm" (click)="me.reload()">
+        إعادة المحاولة
+      </button>
+    </sg-empty-state>
+  </div>
+} @else if (data(); as p) {
+  <div class="sg-card p-4 mb-3">
+    <div class="d-flex justify-content-between align-items-start">
+      <h2 class="sg-h">معلوماتك الشخصية</h2>
+      <a routerLink="/account/edit" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-pencil-square me-1"></i>تعديل
+      </a>
+    </div>
+    <dl class="row mb-0 small gy-2">
+      <dt class="col-sm-3 fw-normal text-secondary">البريد الإلكتروني</dt>
+      <dd class="col-sm-9 mb-0">
+        <span dir="ltr">{{ p.email }}</span>
+      </dd>
+
+      <dt class="col-sm-3 fw-normal text-secondary">رقم الجوال</dt>
+      <dd class="col-sm-9 mb-0">
+        <span dir="ltr">{{ p.phone }}</span>
+      </dd>
+
+      <dt class="col-sm-3 fw-normal text-secondary">بلد الإقامة</dt>
+      <dd class="col-sm-9 mb-0">{{ p.country }}</dd>
+
+      <dt class="col-sm-3 fw-normal text-secondary">النوع</dt>
+      <dd class="col-sm-9 mb-0">{{ genderLabel[p.gender] }}</dd>
+    </dl>
+  </div>
+
+  <div class="sg-card p-4 mb-3">
+    <h2 class="sg-h">نبذة عني</h2>
+    <p class="text-secondary mb-0" style="white-space: pre-line">{{ p.bio }}</p>
+  </div>
+
+  @if (isFreelancer()) {
+    @if (skills().length) {
+      <div class="sg-card p-4 mb-3">
+        <h2 class="sg-h">مجالات الاختصاص</h2>
+        <div class="d-flex flex-wrap gap-2">
+          @for (s of skills(); track s) {
+            <span class="sg-chip sg-chip--teal">{{ s }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    @if (p.credentials.length) {
+      <div class="sg-card p-4 mb-3">
+        <h2 class="sg-h">الشهادات والدورات</h2>
+        <sg-level-list [items]="p.credentials" />
+      </div>
+    }
+
+    @if (p.languages.length) {
+      <div class="sg-card p-4 mb-3">
+        <h2 class="sg-h">اللغات</h2>
+        <sg-level-list [items]="languageItems()" />
+      </div>
+    }
+
+    <div class="row g-3 mb-3">
+      @if (p.verifications.length) {
+        <div class="col-md-6">
+          <div class="sg-card p-4 h-100">
+            <h2 class="sg-h">توثيقات</h2>
+            <ul class="list-unstyled mb-0 d-grid gap-2 small">
+              @for (v of p.verifications; track v.label) {
+                <li>
+                  <i
+                    class="bi me-1"
+                    [class]="
+                      v.verified ? 'bi-patch-check-fill text-success' : 'bi-x-circle text-secondary'
+                    "
+                  ></i>
+                  {{ v.label }}
+                  <span class="visually-hidden">{{ v.verified ? '(موثّق)' : '(غير موثّق)' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+      @if (p.badges.length) {
+        <div class="col-md-6">
+          <div class="sg-card p-4 h-100">
+            <h2 class="sg-h">أوسمة</h2>
+            <ul class="list-unstyled mb-0 d-flex flex-wrap gap-3 small text-center">
+              @for (b of p.badges; track b.label) {
+                <li>
+                  <i class="bi fs-3 d-block" style="color: var(--sg-yellow)" [class]="b.icon"></i
+                  >{{ b.label }}
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (p.externalSites.length) {
+      <div class="sg-card p-4">
+        <h2 class="sg-h">مواقع شغلي الأخرى</h2>
+        <div class="d-flex flex-wrap gap-2">
+          @for (s of p.externalSites; track s.url) {
+            <a
+              [href]="s.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary btn-sm"
+              >{{ s.name }}</a
+            >
+          }
+        </div>
+      </div>
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../auth/auth-service';
+import { NotificationsService } from '../../services/notifications-service';
 
 @Component({
   selector: 'sg-navbar',
@@ -9,7 +10,10 @@ import { AuthService } from '../../auth/auth-service';
   styleUrl: './navbar.scss',
 })
 export class Navbar {
+  private readonly router = inject(Router);
+
   protected readonly auth = inject(AuthService);
+  protected readonly notifications = inject(NotificationsService);
   protected readonly open = signal(false);
 
   protected readonly links = [
@@ -19,4 +23,10 @@ export class Navbar {
     { label: 'المشتغلين', path: '/freelancers', exact: false },
     { label: 'تواصل معنا', path: '/contact', exact: false },
   ];
+
+  protected logout(): void {
+    this.auth.logout();
+    this.open.set(false);
+    this.router.navigateByUrl('/'); // عشان ما يفضلش على صفحة محمية بعد الخروج
+  }
 }

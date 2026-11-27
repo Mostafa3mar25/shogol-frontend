@@ -37,18 +37,25 @@
           <a routerLink="/messages" class="sg-icon-btn" aria-label="الرسائل">
             <i class="bi bi-chat-square-text"></i>
           </a>
-          <button type="button" class="sg-icon-btn position-relative" aria-label="الإشعارات">
+          <a
+            routerLink="/account/notifications"
+            class="sg-icon-btn position-relative"
+            aria-label="الإشعارات"
+          >
             <i class="bi bi-bell"></i>
-            <span class="sg-dot"></span>
-          </button>
+            @if (notifications.unread() > 0) {
+              <span class="sg-dot"></span>
+            }
+          </a>
           <div class="d-flex align-items-center gap-2">
-            <span class="sg-avatar"><i class="bi bi-person-fill"></i></span>
-            <span class="small fw-semibold">{{ auth.user()?.name }}</span>
-            <button
-              type="button"
-              class="btn btn-link btn-sm text-secondary p-0"
-              (click)="auth.logout()"
+            <a
+              routerLink="/account/profile"
+              class="d-flex align-items-center gap-2 text-decoration-none text-reset"
             >
+              <span class="sg-avatar"><i class="bi bi-person-fill"></i></span>
+              <span class="small fw-semibold">{{ auth.user()?.name }}</span>
+            </a>
+            <button type="button" class="btn btn-link btn-sm text-secondary p-0" (click)="logout()">
               خروج
             </button>
           </div>
