@@ -86,3 +86,14 @@
 }
 
 .sg-chip--teal { border-color: var(--sg-teal); color: var(--sg-teal); }
+
+.form-check-input:checked,
+.form-check-input[type='checkbox']:indeterminate {
+  background-color: var(--sg-teal);
+  border-color: var(--sg-teal);
+}
+
+.form-check-input:focus {
+  border-color: var(--sg-teal);
+  box-shadow: 0 0 0 .2rem rgba(30, 170, 173, .15);
+}

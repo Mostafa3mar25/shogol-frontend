@@ -1,0 +1,85 @@
+<div class="container py-4">
+  <nav aria-label="مسار التنقل" class="small mb-3 d-flex align-items-center">
+    <a routerLink="/">الرئيسية</a>
+    <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+    <span>المشتغلين</span>
+  </nav>
+
+  <h1 class="h5 fw-bold mb-3">
+    المشتغلين <span class="text-secondary fw-normal small">({{ total() }})</span>
+  </h1>
+
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <sg-filters-panel
+        [filters]="filters()"
+        searchLabel="البحث باسم المشتغل"
+        (patch)="url.update($event)"
+        (textPatch)="url.updateDebounced($event)"
+      >
+        <!-- ده بيتحط جوه <ng-content /> في آخر اللوحة -->
+        <h2 class="sg-label mt-4">التقييم</h2>
+        <sg-rating-filter
+          [value]="filters().rating"
+          (valueChange)="url.update({ rating: $event })"
+        />
+
+        <div class="form-check form-switch mt-4">
+          <input
+            #sw
+            id="f-online"
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            [checked]="filters().online"
+            (change)="url.update({ online: sw.checked })"
+          />
+          <label class="form-check-label small" for="f-online">مشتغلون متصلون بالانترنت فقط</label>
+        </div>
+      </sg-filters-panel>
+    </aside>
+
+    <section class="col-lg-9" aria-live="polite">
+      @if (results.isLoading()) {
+        @for (i of [1, 2, 3]; track i) {
+          <div class="sg-card p-3 mb-3 placeholder-glow">
+            <span class="placeholder col-4 mb-2"></span>
+            <span class="placeholder col-12"></span>
+            <span class="placeholder col-9"></span>
+          </div>
+        }
+      } @else if (results.error()) {
+        <sg-empty-state
+          icon="bi-exclamation-triangle"
+          title="تعذر تحميل المشتغلين"
+          message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+        >
+          <button type="button" class="btn btn-primary btn-sm" (click)="results.reload()">
+            إعادة المحاولة
+          </button>
+        </sg-empty-state>
+      } @else if (items().length === 0) {
+        <sg-empty-state
+          title="لا يوجد مشتغلون مطابقون"
+          message="جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر"
+        >
+          @if (hasFilters()) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="url.clear()">
+              مسح الفلاتر
+            </button>
+          }
+        </sg-empty-state>
+      } @else {
+        @for (f of items(); track f.id) {
+          <sg-freelancer-card [freelancer]="f" />
+        }
+        <sg-pagination
+          class="d-block mt-4"
+          [page]="filters().page"
+          [total]="total()"
+          (pageChange)="url.update({ page: $event })"
+        />
+      }
+    </section>
+  </div>
+</div>

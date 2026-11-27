@@ -20,6 +20,11 @@ export const routes: Routes = [
         path: 'ads',
         loadChildren: () => import('./features/ads/ads.routes').then((m) => m.ADS_ROUTES),
       },
+      {
+        path: 'freelancers',
+        loadChildren: () =>
+          import('./features/freelancers/freelancers.routes').then((m) => m.FREELANCERS_ROUTES),
+      },
     ],
   },
   {
