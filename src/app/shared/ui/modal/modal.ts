@@ -7,6 +7,7 @@ import { Component, ElementRef, effect, input, model, viewChild } from '@angular
       #dlg
       class="sg-dialog"
       [attr.aria-label]="label()"
+      [style.width]="'min(92vw, ' + width() + 'px)'"
       (close)="open.set(false)"
       (click)="onBackdrop($event, dlg)"
     >
@@ -20,13 +21,6 @@ import { Component, ElementRef, effect, input, model, viewChild } from '@angular
     </dialog>
   `,
   styles: `
-    .sg-dialog {
-      width: min(92vw, 420px);
-      padding: 0;
-      border: 0;
-      border-radius: 1rem;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    }
     .sg-dialog::backdrop {
       background: rgba(2, 56, 90, 0.55);
     }
@@ -46,6 +40,7 @@ export class Modal {
   readonly label = input.required<string>();
 
   private readonly dlg = viewChild<ElementRef<HTMLDialogElement>>('dlg');
+  readonly width = input(420);
 
   constructor() {
     effect(() => {

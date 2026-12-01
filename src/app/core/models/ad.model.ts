@@ -17,3 +17,10 @@ export interface Ad {
   skillIds: string[];
   freelancer: Freelancer;
 }
+
+export interface AdInput {
+  title: string;
+  details: string;
+  price: number | null;
+  images: File[];
+}

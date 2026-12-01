@@ -90,6 +90,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 export class FileUpload implements ControlValueAccessor {
   readonly label = input('تحميل الملفات');
   readonly accept = input('image/*,.pdf');
+  readonly typesLabel = input('صور أو PDF');
   readonly maxFiles = input(10);
   readonly maxSizeMb = input(5);
 
@@ -98,7 +99,7 @@ export class FileUpload implements ControlValueAccessor {
   protected readonly dragging = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly hint = computed(
-    () => `صور أو PDF، حتى ${this.maxFiles()} ملفات، وكل ملف حتى ${this.maxSizeMb()}MB`,
+    () => `${this.typesLabel()}، حتى ${this.maxFiles()} ملفات، وكل ملف حتى ${this.maxSizeMb()}MB`,
   );
 
   private onChange: (v: File[]) => void = () => {};

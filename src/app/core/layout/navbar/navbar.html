@@ -33,7 +33,9 @@
 
       <div class="d-flex align-items-center gap-2 ms-lg-auto mt-3 mt-lg-0">
         @if (auth.isLoggedIn()) {
-          <a routerLink="/ads/new" class="btn btn-secondary btn-sm px-3">أضف إعلان</a>
+          @if (auth.user()?.role === 'freelancer') {
+            <a routerLink="/ads/new" class="btn btn-secondary btn-sm px-3">أضف إعلان</a>
+          }
           <a routerLink="/messages" class="sg-icon-btn" aria-label="الرسائل">
             <i class="bi bi-chat-square-text"></i>
           </a>

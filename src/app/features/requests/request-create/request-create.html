@@ -1,0 +1,67 @@
+<sg-form-page
+  title="طلب عرض سعر .."
+  subtitle="اكتب تفاصيل ما تحتاجه وسيصلك أكثر من عرض من مشتغلين مناسبين."
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <sg-form-field
+      label="عنوان الطلب"
+      forId="r-title"
+      [required]="true"
+      [control]="form.controls.title"
+      [messages]="{
+        required: 'اكتب عنوان الطلب',
+        pattern: 'اكتب عنواناً صحيحاً',
+        minlength: 'العنوان 5 حروف على الأقل',
+      }"
+    >
+      <input
+        id="r-title"
+        class="form-control"
+        formControlName="title"
+        placeholder="على سبيل المثال، بناء موقع على شبكة الانترنت"
+      />
+    </sg-form-field>
+
+    <sg-form-field
+      label="اكتب تفاصيل الطلب"
+      forId="r-details"
+      [required]="true"
+      [control]="form.controls.details"
+      [messages]="{
+        required: 'اكتب تفاصيل الطلب',
+        pattern: 'اكتب تفاصيل صحيحة',
+        minlength: 'التفاصيل 10 حروف على الأقل',
+      }"
+    >
+      <textarea
+        id="r-details"
+        rows="7"
+        class="form-control"
+        formControlName="details"
+        [placeholder]="detailsHint"
+      ></textarea>
+    </sg-form-field>
+
+    <sg-form-field label="الملفات">
+      <sg-file-upload
+        formControlName="files"
+        typesLabel="صور أو مستندات"
+        [maxSizeMb]="25"
+        accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+      />
+    </sg-form-field>
+
+    @if (serverError()) {
+      <div class="alert alert-danger py-2" role="alert">{{ serverError() }}</div>
+    }
+
+    <div class="d-flex justify-content-end mt-4">
+      <button type="submit" class="btn btn-secondary px-5" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        ارسال
+      </button>
+    </div>
+  </form>
+</sg-form-page>

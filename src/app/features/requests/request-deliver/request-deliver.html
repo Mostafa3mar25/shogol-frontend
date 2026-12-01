@@ -1,0 +1,58 @@
+<sg-form-page
+  tone="navy"
+  title="تسليم الطلب.."
+  subtitle="اكتب ملخصاً لما أنجزته وأرفق ملفات التسليم ليراجعها العميل."
+>
+  @if (sent()) {
+    <div class="text-center py-4">
+      <i class="bi bi-check-circle-fill fs-1 text-success"></i>
+      <h2 class="h6 fw-bold mt-3">تم تسليم الطلب بنجاح</h2>
+      <p class="small text-secondary">سيصل العميل إشعار لمراجعة التسليم.</p>
+      <a [routerLink]="['/requests', id()]" class="btn btn-primary btn-sm">العودة للطلب</a>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sg-form-field
+        label="التفاصيل"
+        forId="d-details"
+        [required]="true"
+        [control]="form.controls.details"
+        [messages]="{
+          required: 'اكتب تفاصيل التسليم',
+          pattern: 'اكتب تفاصيل صحيحة',
+          minlength: 'التفاصيل 10 حروف على الأقل',
+        }"
+      >
+        <textarea
+          id="d-details"
+          rows="6"
+          class="form-control"
+          formControlName="details"
+          placeholder="صف ما أنجزته هنا"
+        ></textarea>
+      </sg-form-field>
+
+      <sg-form-field label="الملفات">
+        <sg-file-upload
+          formControlName="files"
+          typesLabel="صور أو مستندات"
+          [maxSizeMb]="25"
+          accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
+        />
+      </sg-form-field>
+
+      @if (serverError()) {
+        <div class="alert alert-danger py-2" role="alert">{{ serverError() }}</div>
+      }
+
+      <div class="d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-secondary px-5" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          ارسال
+        </button>
+      </div>
+    </form>
+  }
+</sg-form-page>

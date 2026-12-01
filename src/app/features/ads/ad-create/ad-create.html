@@ -1,0 +1,88 @@
+<sg-form-page title="أضف إعلان.." subtitle="اعرض خدمتك بوضوح ليصل إليك العملاء المناسبون.">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <sg-form-field
+      label="عنوان الإعلان"
+      forId="a-title"
+      [required]="true"
+      [control]="form.controls.title"
+      [messages]="{
+        required: 'اكتب عنوان الإعلان',
+        pattern: 'اكتب عنواناً صحيحاً',
+        minlength: 'العنوان 5 حروف على الأقل',
+      }"
+    >
+      <input
+        id="a-title"
+        class="form-control"
+        formControlName="title"
+        placeholder="على سبيل المثال، بناء موقع على شبكة الانترنت"
+      />
+    </sg-form-field>
+
+    <sg-form-field
+      label="اكتب تفاصيل إعلانك"
+      forId="a-details"
+      [required]="true"
+      [control]="form.controls.details"
+      [messages]="{
+        required: 'اكتب تفاصيل الإعلان',
+        pattern: 'اكتب تفاصيل صحيحة',
+        minlength: 'التفاصيل 10 حروف على الأقل',
+      }"
+    >
+      <textarea
+        id="a-details"
+        rows="6"
+        class="form-control"
+        formControlName="details"
+        placeholder="صف خدمتك هنا"
+      ></textarea>
+    </sg-form-field>
+
+    <sg-form-field
+      label="السعر"
+      forId="a-price"
+      [control]="form.controls.price"
+      hint="اتركه فارغاً إذا كان السعر عند التواصل"
+      [messages]="{ pattern: 'اكتب رقماً صحيحاً أكبر من صفر' }"
+    >
+      <div class="input-group">
+        <input
+          id="a-price"
+          class="form-control"
+          formControlName="price"
+          sgDigitsOnly="7"
+          placeholder="000"
+          autocomplete="off"
+        />
+        <span class="input-group-text">ريال</span>
+      </div>
+    </sg-form-field>
+
+    <sg-form-field label="الصور">
+      <sg-file-upload
+        formControlName="images"
+        label="تحميل الصور"
+        typesLabel="صور"
+        accept="image/*"
+        [maxFiles]="8"
+        [maxSizeMb]="10"
+      />
+    </sg-form-field>
+
+    @if (serverError()) {
+      <div class="alert alert-danger py-2" role="alert">{{ serverError() }}</div>
+    }
+
+    <div class="d-flex justify-content-end mt-4">
+      <button type="submit" class="btn btn-secondary px-5" [disabled]="publishing()">
+        @if (publishing()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        نشر الإعلان
+      </button>
+    </div>
+  </form>
+</sg-form-page>
+
+<sg-commission-dialog [(open)]="commissionOpen" [rate]="rate" (accepted)="publish()" />

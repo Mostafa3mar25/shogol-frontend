@@ -7,6 +7,8 @@ import {
   RequestFilters,
   RequestItem,
   RequestStatus,
+  DeliveryInput,
+  RequestInput,
 } from './request.model';
 
 const PAGE_SIZE = 10;
@@ -89,6 +91,7 @@ function buildDetail(r: RequestItem): RequestDetail {
   };
 }
 
+const formatSize = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1024))} KB`;
 @Injectable({ providedIn: 'root' })
 export class RequestsService {
   /** حالة الطلبات اللي اتفتحت أو اتعدّلت (بديل قاعدة البيانات) */
@@ -114,12 +117,10 @@ export class RequestsService {
     const start = (f.page - 1) * PAGE_SIZE;
     return {
       // عدد العروض بيتحدث لو اتقدم عرض جديد
-      items: matched
-        .slice(start, start + PAGE_SIZE)
-        .map((r) => ({
-          ...r,
-          offersCount: this.details.get(r.id)?.offers.length ?? r.offersCount,
-        })),
+      items: matched.slice(start, start + PAGE_SIZE).map((r) => ({
+        ...r,
+        offersCount: this.details.get(r.id)?.offers.length ?? r.offersCount,
+      })),
       total: matched.length,
       page: f.page,
       pageSize: PAGE_SIZE,
@@ -183,5 +184,40 @@ export class RequestsService {
     await delay(ms);
     const d = this.details.get(id);
     if (d) fn(d);
+  }
+
+  /** بيضيف الطلب في أول القائمة، وصاحبه هو المستخدم الحالي. بيرجّع رقم الطلب الجديد */
+  async create(input: RequestInput, owner: { id: number; name: string }): Promise<number> {
+    await delay(600);
+
+    const id = Math.max(0, ...MOCK.map((r) => r.id)) + 1;
+    const item: RequestItem = {
+      id,
+      title: input.title,
+      description: input.details,
+      tags: [],
+      skillIds: [], // لسه مفيش اختيار تصنيف في التصميم
+      city: '',
+      offersCount: 0,
+      budget: 0,
+      createdAt: new Date().toISOString(),
+    };
+    MOCK.unshift(item);
+
+    const detail = buildDetail(item);
+    detail.owner = { ...detail.owner, id: owner.id, name: owner.name };
+    detail.attachments = input.files.map((f) => ({
+      name: f.name,
+      size: formatSize(f.size),
+      url: '#',
+    }));
+    this.details.set(id, detail);
+
+    return id;
+  }
+
+  async deliver(id: number, _input: DeliveryInput): Promise<void> {
+    await delay(700);
+    if (!MOCK.some((r) => r.id === id)) throw new Error('not_found');
   }
 }

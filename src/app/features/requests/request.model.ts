@@ -62,3 +62,13 @@ export interface RequestDetail extends RequestItem {
   owner: RequestOwner;
   offers: Offer[];
 }
+
+export interface RequestInput {
+  title: string;
+  details: string;
+  files: File[];
+}
+export interface DeliveryInput {
+  details: string;
+  files: File[];
+}

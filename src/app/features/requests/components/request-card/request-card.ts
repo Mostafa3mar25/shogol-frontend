@@ -28,7 +28,9 @@ import { RequestItem } from '../../request.model';
           }
         </div>
         <div class="d-flex gap-3 small text-primary">
-          <span><i class="bi bi-cash me-1"></i>{{ request().budget }} ريال</span>
+          @if (request().budget > 0) {
+            <span><i class="bi bi-cash me-1"></i>{{ request().budget }} ريال</span>
+          }
           <span><i class="bi bi-calendar3 me-1"></i>{{ request().createdAt | timeAgo }}</span>
         </div>
       </div>

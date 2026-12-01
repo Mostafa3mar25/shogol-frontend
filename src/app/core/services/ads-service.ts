@@ -1,8 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 import { ListFilters } from '../../shared/utils/list-filters';
 import { normalizeArabic } from '../../shared/utils/text';
-import { Ad } from '../models/ad.model';
+import { Ad, AdInput } from '../models/ad.model';
 import { Paged } from '../models/paged';
+import { delay } from '@shared/utils/delay';
 
 const PAGE_SIZE = 10;
 
@@ -64,5 +65,23 @@ export class AdsService {
       page: f.page,
       pageSize: PAGE_SIZE,
     };
+  }
+
+  async create(input: AdInput, author: { name: string }): Promise<number> {
+    await delay(600); // delay: استوردها من '../../shared/utils/delay'
+
+    const id = Math.max(0, ...MOCK_ADS.map((a) => a.id)) + 1;
+    MOCK_ADS.unshift({
+      id,
+      title: input.title,
+      description: input.details,
+      image: '',
+      price: input.price ?? 0,
+      createdAt: new Date().toISOString(),
+      city: '',
+      skillIds: [],
+      freelancer: { name: author.name, countryCode: 'sa', rating: 0, reviews: 0 },
+    });
+    return id;
   }
 }

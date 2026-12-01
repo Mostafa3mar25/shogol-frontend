@@ -29,10 +29,14 @@
     <p class="small text-secondary mb-0 sg-clamp">{{ ad().description }}</p>
 
     <div class="mt-auto pt-2 d-flex flex-wrap justify-content-between gap-2 small text-primary">
-      @if (horizontal()) {
+      @if (horizontal() && ad().city) {
         <span><i class="bi bi-geo-alt-fill me-1"></i>{{ ad().city }}</span>
       }
-      <span><i class="bi bi-file-earmark-text me-1"></i>{{ ad().price }} ريال</span>
+      @if (ad().price > 0) {
+        <span><i class="bi bi-file-earmark-text me-1"></i>{{ ad().price }} ريال</span>
+      } @else {
+        <span>السعر عند التواصل</span>
+      }
       <span><i class="bi bi-calendar3 me-1"></i>{{ ad().createdAt | timeAgo }}</span>
     </div>
   </div>

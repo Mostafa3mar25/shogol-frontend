@@ -20,4 +20,4 @@ import { HomeContact } from './components/home-contact/home-contact';
     </div>
   `,
 })
-export class Home {}
+export class  Home {}
