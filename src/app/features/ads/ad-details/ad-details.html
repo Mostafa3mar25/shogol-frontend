@@ -1,0 +1,256 @@
+@if (ad.isLoading() && !data()) {
+  <div class="container py-4">
+    <div class="sg-card p-4 placeholder-glow">
+      <span class="placeholder col-6 d-block mb-3"></span>
+      <span class="placeholder col-12 d-block mb-2"></span>
+      <span class="placeholder col-10 d-block"></span>
+    </div>
+  </div>
+} @else if (ad.error()) {
+  <div class="container py-5">
+    <sg-empty-state
+      icon="bi-exclamation-triangle"
+      title="تعذر تحميل الإعلان"
+      message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+    >
+      <button type="button" class="btn btn-primary btn-sm" (click)="ad.reload()">
+        إعادة المحاولة
+      </button>
+    </sg-empty-state>
+  </div>
+} @else if (data(); as d) {
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center gap-3 small mb-3">
+      <nav aria-label="مسار التنقل" class="d-flex align-items-center text-truncate">
+        <a routerLink="/">الرئيسية</a>
+        <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+        <a routerLink="/ads">الإعلانات</a>
+        <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+        <span class="text-truncate">{{ d.title }}</span>
+      </nav>
+      @if (d.nextId) {
+        <a [routerLink]="['/ads', d.nextId]" class="text-nowrap">
+          الإعلان التالي<i class="bi bi-chevron-left ms-1"></i>
+        </a>
+      }
+    </div>
+
+    @if (notice(); as n) {
+      <div class="alert alert-success" role="status">{{ n }}</div>
+    }
+    @if (d.status === 'stopped') {
+      <div class="alert alert-warning" role="status">هذا الإعلان متوقف ولا يظهر للزوار.</div>
+    }
+
+    <!-- بطاقة المعلن -->
+    <div class="sg-card p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <a
+          [routerLink]="['/freelancers', d.owner.id]"
+          [attr.aria-label]="'الملف الشخصي لـ ' + d.owner.name"
+        >
+          <sg-avatar [size]="64" [online]="d.owner.online" />
+        </a>
+        <div>
+          <div class="small fw-bold">
+            {{ d.owner.name }} <sg-flag class="ms-1" [code]="d.owner.countryCode" />
+          </div>
+          <h1 class="h6 fw-bold mb-1">{{ d.title }}</h1>
+          <div class="small text-primary">
+            <i class="bi bi-geo-alt-fill me-1"></i>{{ d.country }}
+            @if (d.city) {
+              ، {{ d.city }}
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="small d-grid gap-1 justify-items-end">
+        <div class="d-flex align-items-center gap-2">
+          <sg-rating [value]="d.owner.rating" [count]="d.owner.reviews" />
+          <div
+            class="progress sg-progress"
+            role="progressbar"
+            aria-label="اكتمال الملف الشخصي"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="d.owner.completion"
+          >
+            <div class="progress-bar" [style.width.%]="d.owner.completion"></div>
+          </div>
+          <span class="fw-semibold">{{ d.owner.completion }}%</span>
+        </div>
+        <div class="d-flex gap-3 text-primary">
+          <span>
+            <i class="bi bi-file-earmark-text me-1"></i>
+            @if (d.price > 0) {
+              {{ d.price }} ريال
+            } @else {
+              السعر عند التواصل
+            }
+          </span>
+          <span><i class="bi bi-calendar3 me-1"></i>{{ d.createdAt | timeAgo }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- التفاصيل والصور والأزرار -->
+    <div class="sg-card p-4 mb-4">
+      <h2 class="sg-h">تفاصيل الاعلان</h2>
+      <p class="text-secondary" style="white-space: pre-line">{{ d.description }}</p>
+
+      <sg-carousel label="صور الإعلان">
+        @for (img of d.images; track img) {
+          <figure class="sg-slide sg-shot m-0">
+            <img #im [src]="img" [alt]="d.title" loading="lazy" (error)="im.hidden = true" />
+          </figure>
+        }
+      </sg-carousel>
+
+      @if (viewer() === 'owner') {
+        <!-- أزرار المالك -->
+        <div class="sg-actions d-flex flex-wrap align-items-center gap-2 mt-3 p-2">
+          @if (confirmingDelete()) {
+            <span class="small">هل أنت متأكد من حذف الإعلان؟</span>
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              [disabled]="busy()"
+              (click)="remove(d)"
+            >
+              نعم، احذف
+            </button>
+            <button
+              type="button"
+              class="btn btn-light btn-sm"
+              (click)="confirmingDelete.set(false)"
+            >
+              إلغاء
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-light text-danger btn-sm"
+              (click)="confirmingDelete.set(true)"
+            >
+              <i class="bi bi-trash me-1"></i>حذف
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm"
+              [disabled]="busy()"
+              (click)="toggleStatus(d)"
+            >
+              <i
+                class="bi me-1"
+                [class]="d.status === 'active' ? 'bi-pause-circle' : 'bi-play-circle'"
+              ></i>
+              {{ d.status === 'active' ? 'إيقاف' : 'استئناف' }}
+            </button>
+            <a class="btn btn-primary btn-sm" [routerLink]="['/ads', d.id, 'edit']">
+              <i class="bi bi-pencil-square me-1"></i>تعديل
+            </a>
+          }
+        </div>
+      } @else {
+        <!-- أزرار الزائر -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 my-3">
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="focusAsk()">
+            <i class="bi bi-envelope me-1"></i>إرسال رسالة
+          </button>
+          @if (canSeeContact()) {
+            <a
+              class="btn btn-outline-primary btn-sm"
+              [href]="'https://wa.me/' + phoneDigits()"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><i class="bi bi-whatsapp me-1"></i>واتس اب</a
+            >
+            <a class="btn btn-outline-primary btn-sm" [href]="'tel:+' + phoneDigits()">
+              <i class="bi bi-telephone me-1"></i>اتصال
+            </a>
+          }
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            [class.active]="isFavorite()"
+            [attr.aria-pressed]="isFavorite()"
+            (click)="toggleFavorite()"
+          >
+            <i class="bi me-1" [class]="isFavorite() ? 'bi-heart-fill' : 'bi-heart'"></i>مفضلتي
+          </button>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="share()">
+            <i class="bi bi-share me-1"></i>{{ copied() ? 'تم نسخ الرابط' : 'مشاركة' }}
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="openReport()">
+            <i class="bi bi-flag me-1"></i>إرسال بلاغ
+          </button>
+        </div>
+
+        @if (!canSeeContact()) {
+          <p class="small text-secondary text-center">
+            <a routerLink="/auth/login" [queryParams]="loginParams()">سجّل الدخول</a> للتواصل مع
+            المعلن وطرح الأسئلة.
+          </p>
+        } @else {
+          <label class="sg-label" for="ad-ask">اكتب سؤالك للمعلن</label>
+          <textarea
+            #askBox
+            id="ad-ask"
+            rows="3"
+            class="form-control mb-2"
+            [formControl]="question"
+            placeholder="اكتب سؤالك للمعلن هنا"
+          ></textarea>
+          <button
+            type="button"
+            class="btn btn-secondary px-4"
+            [disabled]="question.invalid || busy()"
+            (click)="ask()"
+          >
+            @if (busy()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            إرسال
+          </button>
+        }
+      }
+    </div>
+
+    <!-- التعليقات: للمالك بس (زي التصميم) -->
+    @if (viewer() === 'owner') {
+      <h2 class="h6 fw-bold mb-3">التعليقات ({{ d.comments.length }})</h2>
+      @for (c of d.comments; track c.id) {
+        <sg-ad-comment
+          [comment]="c"
+          [canReply]="true"
+          [busy]="busy()"
+          (replied)="reply(c, $event)"
+        />
+      } @empty {
+        <p class="small text-secondary">لا توجد تعليقات حتى الآن</p>
+      }
+    }
+
+    @if (d.similar.length) {
+      <h2 class="h6 fw-bold mt-4 mb-3">إعلانات مشابهة</h2>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @for (a of d.similar; track a.id) {
+          <div class="col"><sg-ad-card [ad]="a" /></div>
+        }
+      </div>
+    }
+  </div>
+
+  <sg-report-dialog [(open)]="reportOpen" [busy]="busy()" (submitted)="sendReport($event)" />
+} @else {
+  <div class="container py-5">
+    <sg-empty-state
+      icon="bi-megaphone"
+      title="الإعلان غير موجود أو غير متاح"
+      message="ربما تم حذفه أو إيقافه أو أن الرابط غير صحيح"
+    >
+      <a routerLink="/ads" class="btn btn-primary btn-sm">كل الإعلانات</a>
+    </sg-empty-state>
+  </div>
+}

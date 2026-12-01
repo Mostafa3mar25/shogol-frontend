@@ -11,5 +11,9 @@ export const ADS_ROUTES: Routes = [
     canActivate: [freelancerGuard],
     loadComponent: () => import('./ad-create/ad-create').then((m) => m.AdCreate),
   },
+  {
+    path: ':id',
+    loadComponent: () => import('./ad-details/ad-details').then((m) => m.AdDetailsPage),
+  },
   // لاحقاً: { path: ':id', ... } لتفاصيل الإعلان (وبرضه بعد 'new')
 ];
