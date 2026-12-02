@@ -18,6 +18,8 @@ import { HireRequest } from '../freelancer.model';
 import { FreelancersService } from '../freelancers-service';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
 
+import { ToastService } from '../../../core/services/toast-service';
+
 @Component({
   selector: 'sg-freelancer-profile',
   imports: [
@@ -43,6 +45,7 @@ export class FreelancerProfilePage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
+  private readonly toast = inject(ToastService);
 
   /** من الـ URL: /freelancers/:id (بيجي كنص) */
   readonly id = input.required<string>();
@@ -72,7 +75,6 @@ export class FreelancerProfilePage {
   protected readonly qrOpen = signal(false);
   protected readonly hireOpen = signal(false);
   protected readonly hiring = signal(false);
-  protected readonly hired = signal(false);
   protected readonly copied = signal(false);
 
   // ---- ترقيم الآراء (في المتصفح) ----
@@ -118,7 +120,6 @@ export class FreelancerProfilePage {
       this.router.navigate(['/auth/login'], { queryParams: this.loginParams() });
       return;
     }
-    this.hired.set(false);
     this.hireOpen.set(true);
   }
 
@@ -130,12 +131,13 @@ export class FreelancerProfilePage {
     try {
       await this.service.contact(d.id, request);
       this.hireOpen.set(false);
-      this.hired.set(true);
+      this.toast.success(`تم إرسال طلبك إلى ${d.name}، وسيتواصل معك قريباً`);
+    } catch {
+      this.toast.error('تعذر إرسال الطلب، حاول مرة أخرى');
     } finally {
       this.hiring.set(false);
     }
   }
-
   protected async share(): Promise<void> {
     const url = this.profileUrl();
     try {

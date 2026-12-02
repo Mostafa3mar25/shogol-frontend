@@ -24,6 +24,7 @@ import { Flag } from '../../../shared/ui/flag/flag';
 import { Rating } from '../../../shared/ui/rating/rating';
 import { AdCommentCard } from '../components/ad-comment/ad-comment';
 import { ReportDialog } from '../components/report-dialog/report-dialog';
+import { ToastService } from '@core/services/toast-service';
 
 @Component({
   selector: 'sg-ad-details',
@@ -48,7 +49,7 @@ export class AdDetailsPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
-
+  private readonly toast = inject(ToastService);
   /** من الـ URL: /ads/:id (بيجي كنص) */
   readonly id = input.required<string>();
 
@@ -78,7 +79,6 @@ export class AdDetailsPage {
   protected readonly isFavorite = computed(() => this.service.favorites().has(Number(this.id())));
 
   protected readonly busy = signal(false);
-  protected readonly notice = signal<string | null>(null);
   protected readonly confirmingDelete = signal(false);
   protected readonly reportOpen = signal(false);
   protected readonly copied = signal(false);
@@ -95,7 +95,6 @@ export class AdDetailsPage {
     effect(() => {
       this.id();
       this.question.reset();
-      this.notice.set(null);
       this.confirmingDelete.set(false);
     });
   }
@@ -108,7 +107,6 @@ export class AdDetailsPage {
   private async act(fn: () => Promise<unknown>): Promise<boolean> {
     if (this.busy()) return false;
     this.busy.set(true);
-    this.notice.set(null);
     try {
       await fn();
       this.ad.reload();
@@ -137,7 +135,7 @@ export class AdDetailsPage {
     );
     if (ok) {
       this.question.reset();
-      this.notice.set('تم إرسال سؤالك إلى المعلن');
+      this.toast.success('تم إرسال سؤالك إلى المعلن');
     }
   }
 
@@ -173,7 +171,7 @@ export class AdDetailsPage {
     const ok = await this.act(() => this.service.report(d.id, report));
     if (ok) {
       this.reportOpen.set(false);
-      this.notice.set('تم إرسال بلاغك، شكراً لمساعدتك في تحسين المنصة');
+      this.toast.success('تم إرسال بلاغك، شكراً لمساعدتك في تحسين المنصة');
     }
   }
 

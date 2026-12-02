@@ -17,6 +17,7 @@
     </sg-empty-state>
   </div>
 } @else if (data(); as p) {
+ 
   <!-- الغلاف + أزرار المشاركة والقائمة -->
   <div class="sg-cover">
     <div class="container h-100 d-flex justify-content-end align-items-start gap-2 pt-3">
@@ -39,6 +40,7 @@
         >
           <i class="bi bi-three-dots-vertical"></i>
         </button>
+
         @if (menuOpen()) {
           <ul class="sg-menu list-unstyled m-0" role="menu">
             <li role="none">
@@ -58,12 +60,6 @@
   </div>
 
   <div class="container pt-4 pb-5">
-    @if (hired()) {
-      <div class="alert alert-success" role="status">
-        تم إرسال طلبك إلى {{ p.name }}، وسيتواصل معك قريباً.
-      </div>
-    }
-
     <div class="row g-4">
       <!-- الشريط الجانبي (على اليمين) -->
       <aside class="col-lg-4">

@@ -35,9 +35,6 @@
       }
     </div>
 
-    @if (notice(); as n) {
-      <div class="alert alert-success" role="status">{{ n }}</div>
-    }
     @if (d.status === 'stopped') {
       <div class="alert alert-warning" role="status">هذا الإعلان متوقف ولا يظهر للزوار.</div>
     }
