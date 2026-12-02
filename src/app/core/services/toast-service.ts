@@ -18,6 +18,7 @@ export class ToastService {
 
   success(message: string, ms = 3000): void {
     this.show('success', message, ms);
+    
   }
 
   error(message: string, ms = 5000): void {

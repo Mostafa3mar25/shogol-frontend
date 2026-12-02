@@ -63,7 +63,12 @@
           </div>
         } @else {
           <a routerLink="/auth/login" class="btn btn-link text-decoration-none">تسجيل الدخول</a>
-          <a routerLink="/auth/account-type" class="btn btn-primary btn-sm px-3">كن مشتغل</a>
+          <a
+            routerLink="/auth/account-type"
+            [queryParams]="{ role: 'freelancer' }"
+            class="btn btn-primary btn-sm px-3"
+            >كن مشتغل</a
+          >
           <a routerLink="/messages" class="sg-icon-btn" aria-label="الرسائل">
             <i class="bi bi-chat-square-text"></i>
           </a>

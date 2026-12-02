@@ -12,7 +12,7 @@ import { filter, map, startWith } from 'rxjs';
         <div class="sg-top-bar"></div>
         <div class="container py-2">
           <a routerLink="/" aria-label="الرئيسية"
-            ><img src="images/logo.svg" alt="شغل" height="40"
+            ><img src="images/Shogol Dynamic Tech Logo.png" alt="شغل" height="40"
           /></a>
         </div>
         <div

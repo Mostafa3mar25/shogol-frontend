@@ -45,7 +45,7 @@ const MOCK_ADS: Ad[] = Array.from({ length: 23 }, (_, i) => {
 
 /** بيحوّل إعلان القائمة لتفاصيل كاملة (بيانات تجريبية). all = الإعلانات الظاهرة للعامة */
 function buildDetail(ad: Ad, all: Ad[]): AdDetail {
-  const idx = all.findIndex((a) => a.id === ad.id);
+  const idx = all.findIndex((a) => a.id === ad.id); 
 
   const comments: AdComment[] = [
     {
@@ -122,7 +122,7 @@ export class AdsService {
 
   /** المفضلة. بنبدّل الـ Set بنسخة جديدة في كل تعديل عشان الـ signal يبلّغ */
   readonly favorites = signal<ReadonlySet<number>>(new Set());
-
+  
   /** الإعلانات الظاهرة للعامة: مش محذوفة ومش متوقفة */
   private visible(): Ad[] {
     return MOCK_ADS.filter(

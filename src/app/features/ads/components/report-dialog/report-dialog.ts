@@ -1,12 +1,12 @@
 import { Component, effect, inject, input, model, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReportInput } from '../../../../core/models/ad.model';
-import { FormField } from '../../../../shared/ui/form-field/form-field';
-import { Modal } from '../../../../shared/ui/modal/modal';
+// import { FormField } from '../../../../shared/ui/form-field/form-field';
+// import { Modal } from '../../../../shared/ui/modal/modal';
 
 @Component({
   selector: 'sg-report-dialog',
-  imports: [ReactiveFormsModule, FormField, Modal],
+  imports: [ReactiveFormsModule,],
   templateUrl: './report-dialog.html',
 })
 export class ReportDialog {
