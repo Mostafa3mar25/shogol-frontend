@@ -39,20 +39,23 @@ export class RequestDetailsPage {
 
   protected readonly busy = signal(false);
   protected readonly confirmingDelete = signal(false);
+  /** رقم العرض اللي بيتنفذ عليه قبول أو رفض دلوقتي (عشان بس كارته يبان مشغول) */
+  protected readonly actingOffer = signal<number | null>(null);
 
   protected readonly loginParams = computed(() => ({ returnUrl: `/requests/${this.id()}` }));
 
   protected readonly statusLabel: Record<RequestStatus, string> = {
     open: 'مفتوح',
     stopped: 'متوقف',
-    closed: 'مغلق',
+    in_progress: 'قيد التنفيذ',
+    completed: 'مكتمل',
   };
   protected readonly statusClass: Record<RequestStatus, string> = {
     open: 'bg-success-subtle text-success',
     stopped: 'bg-warning-subtle text-warning-emphasis',
-    closed: 'bg-secondary-subtle text-secondary',
+    in_progress: 'bg-primary-subtle text-primary',
+    completed: 'bg-secondary-subtle text-secondary',
   };
-
   /** روابط المشاركة (encodeURIComponent عشان أي رموز في العنوان ما تكسرش الرابط) */
   protected readonly shareLinks = computed(() => {
     const url = encodeURIComponent(this.doc.location.href);
@@ -93,9 +96,16 @@ export class RequestDetailsPage {
     void this.act(() => this.service.setStatus(d.id, d.status === 'open' ? 'stopped' : 'open'));
   }
 
-  protected decide(offerId: number, status: 'accepted' | 'rejected'): void {
+  protected async decide(offerId: number, status: 'accepted' | 'rejected'): Promise<void> {
     const d = this.data();
-    if (d) void this.act(() => this.service.setOfferStatus(d.id, offerId, status));
+    if (!d || this.busy()) return;
+
+    this.actingOffer.set(offerId);
+    try {
+      await this.act(() => this.service.setOfferStatus(d.id, offerId, status));
+    } finally {
+      this.actingOffer.set(null);
+    }
   }
 
   protected addOffer(offer: OfferInput): void {

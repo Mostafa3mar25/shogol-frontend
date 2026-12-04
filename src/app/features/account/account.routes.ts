@@ -23,11 +23,15 @@ export const ACCOUNT_ROUTES: Routes = [
         loadComponent: () =>
           import('./notifications/notifications').then((m) => m.NotificationsPage),
       },
+      {
+        path: 'my-requests',
+        loadComponent: () => import('./my-requests/my-requests').then((m) => m.MyRequestsPage),
+      },
       // لسه ما اتبنتش (هنبنيها في المراحل الجاية)
       placeholder('offers', 'العروض'),
       placeholder('ads', 'إعلاناتي'),
       placeholder('client-requests', 'طلبات العملاء'),
-      placeholder('my-requests', 'طلباتي'),
+
       placeholder('edit', 'تعديل حسابي'),
       placeholder('wallet', 'المحفظة الإلكترونية'),
       placeholder('settings', 'إعدادات الحساب'),

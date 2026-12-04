@@ -1,4 +1,4 @@
-export type RequestStatus = 'open' | 'stopped' | 'closed';
+export type RequestStatus = 'open' | 'stopped' | 'in_progress' | 'completed';
 export type OfferStatus = 'pending' | 'accepted' | 'rejected';
 
 export interface RequestItem {
@@ -71,4 +71,10 @@ export interface RequestInput {
 export interface DeliveryInput {
   details: string;
   files: File[];
+}
+
+/** طلب خاص بصاحبه (لصفحة "طلباتي"): حالته + العرض اللي اتقبل (لو فيه) */
+export interface MyRequest extends RequestItem {
+  status: RequestStatus;
+  accepted: Offer | null;
 }
