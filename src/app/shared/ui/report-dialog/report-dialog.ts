@@ -1,12 +1,20 @@
 import { Component, effect, inject, input, model, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ReportInput } from '../../../../core/models/ad.model';
-// import { FormField } from '../../../../shared/ui/form-field/form-field';
-// import { Modal } from '../../../../shared/ui/modal/modal';
+import { ReportInput } from '../../../core/models/ad.model';
+import { FormField } from '../form-field/form-field';
+import { Modal } from '../modal/modal';
+
+const AD_REASONS = [
+  'محتوى مخالف أو غير لائق',
+  'إعلان مضلل أو احتيالي',
+  'إعلان مكرر',
+  'سعر أو بيانات غير صحيحة',
+  'سبب آخر',
+];
 
 @Component({
   selector: 'sg-report-dialog',
-  imports: [ReactiveFormsModule,],
+  imports: [ReactiveFormsModule, FormField, Modal],
   templateUrl: './report-dialog.html',
 })
 export class ReportDialog {
@@ -14,15 +22,9 @@ export class ReportDialog {
 
   readonly open = model(false);
   readonly busy = input(false);
+  readonly title = input('إرسال بلاغ عن الإعلان');
+  readonly reasons = input<string[]>(AD_REASONS);
   readonly submitted = output<ReportInput>();
-
-  protected readonly reasons = [
-    'محتوى مخالف أو غير لائق',
-    'إعلان مضلل أو احتيالي',
-    'إعلان مكرر',
-    'سعر أو بيانات غير صحيحة',
-    'سبب آخر',
-  ];
 
   protected readonly form = this.fb.nonNullable.group({
     reason: ['', Validators.required],

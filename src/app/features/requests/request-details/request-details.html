@@ -202,7 +202,20 @@
           }
           @case ('other') {
             <div class="mb-4">
-              @if (d.status === 'open') {
+              @if (myOffer(); as mine) {
+                <div class="alert alert-info mb-0" role="note">
+                  لقد قدمت عرضاً على هذا الطلب ({{
+                    mine.status === 'pending'
+                      ? 'بانتظار الموافقة'
+                      : mine.status === 'accepted'
+                        ? 'مقبول'
+                        : 'مرفوض'
+                  }}).
+                  @if (mine.status === 'pending') {
+                    يمكنك تعديله من <a routerLink="/account/offers">حسابي ← العروض</a>.
+                  }
+                </div>
+              } @else if (d.status === 'open') {
                 <sg-offer-form [busy]="busy()" (submitted)="addOffer($event)" />
               } @else {
                 <div class="alert alert-secondary mb-0" role="note">
@@ -217,7 +230,7 @@
         @for (o of d.offers; track o.id) {
           <sg-offer-card
             [offer]="o"
-            [showPrice]="viewer() === 'owner'"
+            [showPrice]="viewer() === 'owner' || o.freelancerId === meId()"
             [canDecide]="viewer() === 'owner' && d.status === 'open'"
             [busy]="actingOffer() === o.id"
             (decided)="decide(o.id, $event)"

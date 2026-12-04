@@ -1,0 +1,148 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h5 fw-bold mb-0">إعلاناتي</h1>
+  <a routerLink="/ads/new" class="btn btn-secondary btn-sm"
+    ><i class="bi bi-plus-lg me-1"></i>أضف إعلان</a
+  >
+</div>
+
+<sg-tabs label="حالة الإعلانات" [tabs]="tabs()" [active]="active()" />
+
+<div class="mt-3" aria-live="polite">
+  @if (data.isLoading() && !data.value()) {
+    @for (i of [1, 2]; track i) {
+      <div class="sg-card p-3 mb-3 placeholder-glow">
+        <span class="placeholder col-6 d-block mb-2"></span>
+        <span class="placeholder col-12 d-block"></span>
+      </div>
+    }
+  } @else if (data.error()) {
+    <div class="sg-card">
+      <sg-empty-state
+        icon="bi-exclamation-triangle"
+        title="تعذر تحميل إعلاناتك"
+        message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+      >
+        <button type="button" class="btn btn-primary btn-sm" (click)="data.reload()">
+          إعادة المحاولة
+        </button>
+      </sg-empty-state>
+    </div>
+  } @else {
+    @switch (active()) {
+      @case ('ads') {
+        @for (a of ads(); track a.id) {
+          <div class="mb-3">
+            <sg-ad-card [ad]="a" [horizontal]="true">
+              <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top">
+                @if (deleting() === a.id) {
+                  <span class="small">هل أنت متأكد من حذف الإعلان؟</span>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    [disabled]="busy()"
+                    (click)="remove(a)"
+                  >
+                    نعم، احذف
+                  </button>
+                  <button type="button" class="btn btn-light btn-sm" (click)="deleting.set(null)">
+                    إلغاء
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-light text-danger btn-sm"
+                    (click)="deleting.set(a.id)"
+                  >
+                    <i class="bi bi-trash me-1"></i>حذف
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    [disabled]="busy()"
+                    (click)="toggleStop(a)"
+                  >
+                    <i
+                      class="bi me-1"
+                      [class]="a.status === 'active' ? 'bi-pause-circle' : 'bi-play-circle'"
+                    ></i>
+                    {{ a.status === 'active' ? 'إيقاف' : 'استئناف' }}
+                  </button>
+                  <a class="btn btn-primary btn-sm" [routerLink]="['/ads', a.id, 'edit']">
+                    <i class="bi bi-pencil-square me-1"></i>تعديل
+                  </a>
+                  @if (a.status === 'stopped') {
+                    <span class="badge bg-warning-subtle text-warning-emphasis ms-auto">متوقف</span>
+                  }
+                }
+              </div>
+            </sg-ad-card>
+          </div>
+        } @empty {
+          <div class="sg-card">
+            <sg-empty-state
+              icon="bi-megaphone"
+              title="لم تنشر إعلانات بعد"
+              message="اعرض خدمتك ليصل إليك العملاء"
+            >
+              <a routerLink="/ads/new" class="btn btn-primary btn-sm">أضف إعلان</a>
+            </sg-empty-state>
+          </div>
+        }
+      }
+
+      @case ('in-progress') {
+        @for (o of inProgress(); track o.id) {
+          <sg-deal-card
+            heading="بيانات العميل"
+            [party]="o.client"
+            [price]="o.price"
+            [days]="o.durationDays"
+            [note]="o.note"
+            priceLabel="قيمة الإعلان"
+          >
+            <div actions>
+              @if (o.delivered) {
+                <span class="badge bg-info-subtle text-info-emphasis"
+                  >تم التسليم، بانتظار تأكيد العميل</span
+                >
+              } @else {
+                <a class="btn btn-primary btn-sm" [routerLink]="['/orders', o.id, 'deliver']"
+                  >تسليم الطلب</a
+                >
+              }
+            </div>
+            <sg-ad-card [ad]="o.ad" [horizontal]="true" />
+          </sg-deal-card>
+        } @empty {
+          <div class="sg-card">
+            <sg-empty-state
+              icon="bi-hourglass-split"
+              title="لا توجد طلبات قيد التنفيذ"
+              message="الطلبات اللي تيجيلك من إعلاناتك بتظهر هنا"
+            />
+          </div>
+        }
+      }
+
+      @case ('completed') {
+        @for (o of completed(); track o.id) {
+          <sg-deal-card
+            heading="بيانات العميل"
+            [party]="o.client"
+            [price]="o.price"
+            [days]="o.durationDays"
+            [note]="o.note"
+            priceLabel="قيمة الإعلان"
+          >
+            <span actions class="badge bg-success-subtle text-success">مكتمل</span>
+            <sg-ad-card [ad]="o.ad" [horizontal]="true" />
+          </sg-deal-card>
+        } @empty {
+          <div class="sg-card">
+            <sg-empty-state icon="bi-check2-circle" title="لا توجد طلبات مكتملة" />
+          </div>
+        }
+      }
+    }
+  }
+</div>

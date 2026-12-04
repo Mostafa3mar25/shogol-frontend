@@ -8,7 +8,13 @@
       <i class="bi bi-check-circle-fill fs-1 text-success"></i>
       <h2 class="h6 fw-bold mt-3">تم تسليم الطلب بنجاح</h2>
       <p class="small text-secondary">سيصل العميل إشعار لمراجعة التسليم.</p>
-      <a [routerLink]="['/requests', id()]" class="btn btn-primary btn-sm">العودة للطلب</a>
+      <a
+        [routerLink]="back().link"
+        [queryParams]="{ tab: 'in-progress' }"
+        class="btn btn-primary btn-sm"
+      >
+        {{ back().label }}
+      </a>
     </div>
   } @else {
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

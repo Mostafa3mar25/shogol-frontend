@@ -27,9 +27,16 @@ export const ACCOUNT_ROUTES: Routes = [
         path: 'my-requests',
         loadComponent: () => import('./my-requests/my-requests').then((m) => m.MyRequestsPage),
       },
+      {
+        path: 'offers',
+        loadComponent: () => import('./my-offers/my-offers').then((m) => m.MyOffersPage),
+      },
+      {
+        path: 'ads',
+        loadComponent: () => import('./my-ads/my-ads').then((m) => m.MyAdsPage),
+      },
       // لسه ما اتبنتش (هنبنيها في المراحل الجاية)
-      placeholder('offers', 'العروض'),
-      placeholder('ads', 'إعلاناتي'),
+
       placeholder('client-requests', 'طلبات العملاء'),
 
       placeholder('edit', 'تعديل حسابي'),

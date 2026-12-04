@@ -2,7 +2,16 @@ import { Injectable, signal } from '@angular/core';
 import { delay } from '../../shared/utils/delay';
 import { ListFilters } from '../../shared/utils/list-filters';
 import { normalizeArabic } from '../../shared/utils/text';
-import { Ad, AdComment, AdDetail, AdInput, AdStatus, ReportInput } from '../models/ad.model';
+import {
+  Ad,
+  AdComment,
+  AdDetail,
+  AdInput,
+  AdOrder,
+  AdStatus,
+  MyAd,
+  ReportInput,
+} from '../models/ad.model';
 import { Paged } from '../models/paged';
 
 const PAGE_SIZE = 10;
@@ -43,9 +52,45 @@ const MOCK_ADS: Ad[] = Array.from({ length: 23 }, (_, i) => {
   };
 });
 
+const CLIENT = { name: 'محمد صالح', countryCode: 'sa', headline: 'مبرمج', online: true };
+
+// طلبات جاية من إعلانات (بيانات تجريبية). الإعلانات 1 و5 و9 بتاعتك
+const ORDERS: AdOrder[] = [
+  {
+    id: 1,
+    ad: MOCK_ADS[0],
+    client: CLIENT,
+    price: 1000,
+    durationDays: 10,
+    status: 'in_progress',
+    delivered: false,
+    note: 'أحتاج موقع تعريفي لشركتي بخمس صفحات.',
+  },
+  {
+    id: 2,
+    ad: MOCK_ADS[4],
+    client: { ...CLIENT, online: false },
+    price: 1500,
+    durationDays: 14,
+    status: 'in_progress',
+    delivered: false,
+    note: 'مطلوب تحسين ظهور الموقع في محركات البحث.',
+  },
+  {
+    id: 3,
+    ad: MOCK_ADS[8],
+    client: CLIENT,
+    price: 800,
+    durationDays: 7,
+    status: 'completed',
+    delivered: true,
+    note: 'تصميم هوية بصرية كاملة.',
+  },
+];
+
 /** بيحوّل إعلان القائمة لتفاصيل كاملة (بيانات تجريبية). all = الإعلانات الظاهرة للعامة */
 function buildDetail(ad: Ad, all: Ad[]): AdDetail {
-  const idx = all.findIndex((a) => a.id === ad.id); 
+  const idx = all.findIndex((a) => a.id === ad.id);
 
   const comments: AdComment[] = [
     {
@@ -122,7 +167,7 @@ export class AdsService {
 
   /** المفضلة. بنبدّل الـ Set بنسخة جديدة في كل تعديل عشان الـ signal يبلّغ */
   readonly favorites = signal<ReadonlySet<number>>(new Set());
-  
+
   /** الإعلانات الظاهرة للعامة: مش محذوفة ومش متوقفة */
   private visible(): Ad[] {
     return MOCK_ADS.filter(
@@ -175,8 +220,8 @@ export class AdsService {
 
   // ---------- التفاصيل ----------
 
-  async getById(id: number): Promise<AdDetail | null> {
-    await delay(300);
+  /** تفاصيل الإعلان (بتتبني أول مرة وتتخزن). null لو محذوف أو مش موجود */
+  private ensure(id: number): AdDetail | null {
     if (this.deleted.has(id)) return null;
 
     let d = this.details.get(id);
@@ -186,7 +231,19 @@ export class AdsService {
       d = buildDetail(base, this.visible());
       this.details.set(id, d);
     }
-    return structuredClone(d); // نسخة جديدة كل مرة، عشان الـ resource يلاحظ التغيير
+    return d;
+  }
+
+  async getById(id: number): Promise<AdDetail | null> {
+    await delay(300);
+    const d = this.ensure(id);
+    return d ? structuredClone(d) : null; // نسخة جديدة كل مرة
+  }
+
+  private async mutate(id: number, ms: number, fn: (d: AdDetail) => void): Promise<void> {
+    await delay(ms);
+    const d = this.ensure(id);
+    if (d) fn(d);
   }
 
   setStatus(id: number, status: AdStatus): Promise<void> {
@@ -249,10 +306,27 @@ export class AdsService {
     });
   }
 
-  /** نمط مشترك: استنى شوية (الشبكة)، وعدّل الإعلان لو موجود */
-  private async mutate(id: number, ms: number, fn: (d: AdDetail) => void): Promise<void> {
-    await delay(ms);
-    const d = this.details.get(id);
-    if (d) fn(d);
+  /** إعلاناتي (بما فيها المتوقفة) */
+  async mine(ownerId: number): Promise<MyAd[]> {
+    await delay(300);
+    return MOCK_ADS.filter((a) => a.ownerId === ownerId && !this.deleted.has(a.id)).map((a) => ({
+      ...a,
+      status: this.details.get(a.id)?.status ?? 'active',
+    }));
+  }
+
+  /** الطلبات الجاية من إعلاناتي */
+  async orders(ownerId: number): Promise<AdOrder[]> {
+    await delay(300);
+    return ORDERS.filter((o) => o.ad.ownerId === ownerId && !this.deleted.has(o.ad.id)).map((o) =>
+      structuredClone(o),
+    );
+  }
+
+  async deliverOrder(id: number, _input: { details: string; files: File[] }): Promise<void> {
+    await delay(700);
+    const o = ORDERS.find((x) => x.id === id);
+    if (!o) throw new Error('not_found');
+    o.delivered = true;
   }
 }

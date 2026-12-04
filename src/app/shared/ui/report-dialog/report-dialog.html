@@ -1,0 +1,43 @@
+<sg-modal [(open)]="open" label="إرسال بلاغ">
+  <h2 class="h6 fw-bold mb-1">{{ title() }}</h2>
+  <p class="small text-secondary mb-3">ساعدنا في الحفاظ على جودة المنصة.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <sg-form-field
+      label="سبب البلاغ"
+      forId="rp-reason"
+      [required]="true"
+      [control]="form.controls.reason"
+      [messages]="{ required: 'اختر سبب البلاغ' }"
+    >
+      <select id="rp-reason" class="form-select" formControlName="reason">
+        <option value="" disabled>اختر السبب</option>
+        @for (r of reasons(); track r) {
+          <option [value]="r">{{ r }}</option>
+        }
+      </select>
+    </sg-form-field>
+
+    <sg-form-field
+      label="تفاصيل إضافية"
+      forId="rp-details"
+      [control]="form.controls.details"
+      [messages]="{ maxlength: 'التفاصيل أطول من المسموح' }"
+    >
+      <textarea
+        id="rp-details"
+        rows="3"
+        class="form-control"
+        formControlName="details"
+        placeholder="اختياري"
+      ></textarea>
+    </sg-form-field>
+
+    <button type="submit" class="btn btn-danger w-100" [disabled]="busy()">
+      @if (busy()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      إرسال البلاغ
+    </button>
+  </form>
+</sg-modal>

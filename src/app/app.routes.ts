@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth-guard';
+import { authGuard, freelancerGuard } from './core/auth/auth-guard';
 
 export const routes: Routes = [
   {
@@ -21,10 +21,20 @@ export const routes: Routes = [
         loadChildren: () => import('./features/ads/ads.routes').then((m) => m.ADS_ROUTES),
       },
       {
-  path: 'account',
-  canActivate: [authGuard],
-  loadChildren: () => import('./features/account/account.routes').then(m => m.ACCOUNT_ROUTES),
-},
+        path: 'account',
+        canActivate: [authGuard],
+        loadChildren: () =>
+          import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
+      },
+      {
+        path: 'orders/:id/deliver',
+        canActivate: [freelancerGuard],
+        data: { kind: 'order' }, // الصفحة بتقرأها كـ input اسمه kind
+        loadComponent: () =>
+          import('./features/requests/request-deliver/request-deliver').then(
+            (m) => m.RequestDeliver,
+          ),
+      },
       {
         path: 'freelancers',
         loadChildren: () =>

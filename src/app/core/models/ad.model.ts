@@ -74,3 +74,26 @@ export interface ReportInput {
   reason: string;
   details: string;
 }
+
+export interface MyAd extends Ad {
+  status: AdStatus;
+}
+
+export interface AdClient {
+  name: string;
+  countryCode: string;
+  headline: string;
+  online: boolean;
+}
+
+/** طلب خدمة جاي من إعلان (للمشتغل صاحب الإعلان) */
+export interface AdOrder {
+  id: number;
+  ad: Ad;
+  client: AdClient;
+  price: number;
+  durationDays: number;
+  status: 'in_progress' | 'completed';
+  delivered: boolean;
+  note: string;
+}

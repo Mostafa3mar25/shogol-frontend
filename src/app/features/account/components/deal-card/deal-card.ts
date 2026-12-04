@@ -13,15 +13,17 @@ import { DealParty } from '../../account.model';
 
       <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
         <div class="flex-grow-1">
-          <div class="d-flex align-items-center gap-2 mb-2">
-            <sg-avatar [size]="40" [online]="party().online" />
-            <div>
-              <div class="small fw-bold">
-                {{ party().name }} <sg-flag class="ms-1" [code]="party().countryCode" />
+          @if (party(); as p) {
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <sg-avatar [size]="40" [online]="p.online" />
+              <div>
+                <div class="small fw-bold">
+                  {{ p.name }} <sg-flag class="ms-1" [code]="p.countryCode" />
+                </div>
+                <div class="small text-secondary">{{ p.headline }}</div>
               </div>
-              <div class="small text-secondary">{{ party().headline }}</div>
             </div>
-          </div>
+          }
 
           <div class="small d-flex flex-wrap gap-3">
             <span>
@@ -51,7 +53,7 @@ import { DealParty } from '../../account.model';
 })
 export class DealCard {
   readonly heading = input.required<string>();
-  readonly party = input.required<DealParty>();
+  readonly party = input<DealParty | null>(null);
   readonly price = input.required<number>();
   readonly days = input.required<number>();
   readonly note = input<string>();

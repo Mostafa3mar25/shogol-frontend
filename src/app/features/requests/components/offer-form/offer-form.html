@@ -1,5 +1,5 @@
-<form class="sg-card p-3" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <h2 class="h6 fw-bold mb-3">أضف عرضك الآن</h2>
+<form [class]="bare() ? '' : 'sg-card p-3'" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2 class="h6 fw-bold mb-3">{{ heading() }}</h2>
 
   <div class="row">
     <div class="col-md-6">
@@ -66,7 +66,7 @@
       @if (busy()) {
         <span class="spinner-border spinner-border-sm me-2"></span>
       }
-      إرسال العرض
+      {{ submitLabel() }}
     </button>
   </div>
 </form>

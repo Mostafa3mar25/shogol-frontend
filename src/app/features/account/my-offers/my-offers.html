@@ -1,0 +1,141 @@
+<h1 class="h5 fw-bold mb-3">العروض</h1>
+
+<sg-tabs label="حالة العروض" [tabs]="tabs()" [active]="active()" />
+
+<div class="mt-3" aria-live="polite">
+  @if (offers.isLoading() && !offers.value()) {
+    @for (i of [1, 2]; track i) {
+      <div class="sg-card p-3 mb-3 placeholder-glow">
+        <span class="placeholder col-6 d-block mb-2"></span>
+        <span class="placeholder col-12 d-block"></span>
+      </div>
+    }
+  } @else if (offers.error()) {
+    <div class="sg-card">
+      <sg-empty-state
+        icon="bi-exclamation-triangle"
+        title="تعذر تحميل عروضك"
+        message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+      >
+        <button type="button" class="btn btn-primary btn-sm" (click)="offers.reload()">
+          إعادة المحاولة
+        </button>
+      </sg-empty-state>
+    </div>
+  } @else {
+    @switch (active()) {
+      @case ('pending') {
+        @for (m of pending(); track m.offer.id) {
+          <sg-deal-card
+            heading="عرضك على الطلب"
+            [price]="m.offer.price"
+            [days]="m.offer.durationDays"
+            [note]="m.offer.message"
+          >
+            <div actions>
+              @if (m.requestStatus === 'open') {
+                <button type="button" class="btn btn-primary btn-sm" (click)="editing.set(m)">
+                  <i class="bi bi-pencil-square me-1"></i>تعديل
+                </button>
+              } @else {
+                <span class="badge bg-warning-subtle text-warning-emphasis">الطلب متوقف</span>
+              }
+            </div>
+            <sg-request-card [request]="m.request" />
+          </sg-deal-card>
+        } @empty {
+          <div class="sg-card">
+            <sg-empty-state
+              icon="bi-envelope-paper"
+              title="لا توجد عروض بانتظار الموافقة"
+              message="تصفح الطلبات وقدّم عرضك على اللي يناسبك"
+            >
+              <a routerLink="/requests" class="btn btn-primary btn-sm">تصفح الطلبات</a>
+            </sg-empty-state>
+          </div>
+        }
+      }
+
+      @case ('in-progress') {
+        @for (m of inProgress(); track m.offer.id) {
+          <sg-deal-card
+            heading="عرضك على الطلب"
+            [price]="m.offer.price"
+            [days]="m.offer.durationDays"
+            [note]="m.offer.message"
+          >
+            <div actions>
+              @if (m.delivered) {
+                <span class="badge bg-info-subtle text-info-emphasis"
+                  >تم التسليم، بانتظار تأكيد العميل</span
+                >
+              } @else {
+                <a
+                  class="btn btn-primary btn-sm"
+                  [routerLink]="['/requests', m.request.id, 'deliver']"
+                  >تسليم الطلب</a
+                >
+              }
+            </div>
+            <sg-request-card [request]="m.request" />
+          </sg-deal-card>
+        } @empty {
+          <div class="sg-card">
+            <sg-empty-state
+              icon="bi-hourglass-split"
+              title="لا توجد عروض قيد التنفيذ"
+              message="العروض اللي يقبلها العميل بتظهر هنا"
+            />
+          </div>
+        }
+      }
+
+      @case ('completed') {
+        @for (m of completed(); track m.offer.id) {
+          <sg-deal-card
+            heading="عرضك على الطلب"
+            [price]="m.offer.price"
+            [days]="m.offer.durationDays"
+            [note]="m.offer.message"
+          >
+            <button type="button" actions class="btn btn-light btn-sm" (click)="reporting.set(m)">
+              <i class="bi bi-flag me-1"></i>بلاغ
+            </button>
+            <sg-request-card [request]="m.request" />
+          </sg-deal-card>
+        } @empty {
+          <div class="sg-card">
+            <sg-empty-state icon="bi-check2-circle" title="لا توجد عروض مكتملة" />
+          </div>
+        }
+      }
+    }
+  }
+</div>
+
+<!-- تعديل العرض: الفورم بيتبني كل مرة تفتح النافذة، فبياخد القيم الجديدة -->
+<sg-modal
+  [open]="editing() !== null"
+  (openChange)="!$event && editing.set(null)"
+  label="تعديل العرض"
+>
+  @if (editing(); as m) {
+    <sg-offer-form
+      heading="تعديل عرضك"
+      submitLabel="حفظ التعديلات"
+      [bare]="true"
+      [initial]="initial(m)"
+      [busy]="busy()"
+      (submitted)="save(m, $event)"
+    />
+  }
+</sg-modal>
+
+<sg-report-dialog
+  [open]="reporting() !== null"
+  (openChange)="!$event && reporting.set(null)"
+  title="إرسال بلاغ عن الطلب"
+  [reasons]="dealReasons"
+  [busy]="busy()"
+  (submitted)="sendReport(reporting()!, $event)"
+/>
