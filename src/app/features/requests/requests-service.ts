@@ -4,6 +4,7 @@ import { delay } from '../../shared/utils/delay';
 import { normalizeArabic } from '../../shared/utils/text';
 import {
   DeliveryInput,
+  MyOffer,
   MyRequest,
   Offer,
   OfferInput,
@@ -13,6 +14,7 @@ import {
   RequestItem,
   RequestStatus,
 } from './request.model';
+import { ReportInput } from '@core/models/ad.model';
 
 const PAGE_SIZE = 10;
 
@@ -60,25 +62,35 @@ const MOCK: RequestItem[] = Array.from({ length: 37 }, (_, i) => {
 
 const formatSize = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
+const ownerIdOf = (r: RequestItem): number => (r.id % 2 === 1 ? 1 : 7);
+
 /** بيحوّل طلب القائمة لتفاصيل كاملة (بيانات تجريبية) */
 function buildDetail(r: RequestItem): RequestDetail {
-  const offers: Offer[] = Array.from({ length: r.offersCount }, (_, k): Offer => ({
-    id: r.id * 100 + k + 1,
-    freelancerName: FREELANCERS[(r.id + k) % FREELANCERS.length],
-    countryCode: 'sa',
-    headline: 'مبرمج',
-    rating: 4.2,
-    reviews: 22,
-    price: 800 + k * 200,
-    durationDays: 7 + k * 3,
-    message:
-      'لدي خبرة واسعة في هذا النوع من المشاريع، ويمكنني البدء فوراً وتسليم العمل خلال المدة المحددة.',
-    createdAt: new Date(Date.now() - (k + 1) * 90 * 60_000).toISOString(),
-    status: 'pending',
-  }));
+  const mine = ownerIdOf(r) === 1;
 
-  // بيانات تجريبية: طلبين عندهم عرض مقبول، عشان تبويبات "طلباتي" يبقى فيها بيانات
-  const status: RequestStatus = r.id === 3 ? 'in_progress' : r.id === 5 ? 'completed' : 'open';
+  const offers: Offer[] = Array.from({ length: r.offersCount }, (_, k): Offer => {
+    // على طلبات غيري أول عرض هو عرضي أنا (المستخدم 1)، والباقي لمشتغلين تانيين
+    const freelancerId = !mine && k === 0 ? 1 : 2 + ((r.id + k) % 4);
+    return {
+      id: r.id * 100 + k + 1,
+      freelancerId,
+      freelancerName: FREELANCERS[freelancerId - 1],
+      countryCode: 'sa',
+      headline: 'مبرمج',
+      rating: 4.2,
+      reviews: 22,
+      price: 800 + k * 200,
+      durationDays: 7 + k * 3,
+      message:
+        'لدي خبرة واسعة في هذا النوع من المشاريع، ويمكنني البدء فوراً وتسليم العمل خلال المدة المحددة.',
+      createdAt: new Date(Date.now() - (k + 1) * 90 * 60_000).toISOString(),
+      status: 'pending',
+    };
+  });
+
+  // بيانات تجريبية: 2 و3 قيد التنفيذ، و4 و5 مكتملة (أول عرض فيهم متقبّل)
+  const status: RequestStatus =
+    r.id === 2 || r.id === 3 ? 'in_progress' : r.id === 4 || r.id === 5 ? 'completed' : 'open';
   if (status !== 'open' && offers[0]) offers[0].status = 'accepted';
 
   return {
@@ -89,15 +101,16 @@ function buildDetail(r: RequestItem): RequestDetail {
       { name: 'ملخص المشروع.xlsx', size: '120 KB', url: '#' },
       { name: 'التصميم المبدئي.png', size: '340 KB', url: '#' },
     ],
-    // الطلبات الفردية صاحبها المستخدم رقم 1 (اللي بيدخل بتسجيل الدخول التجريبي)
     owner: {
-      id: r.id % 2 === 1 ? 1 : 7,
+      id: ownerIdOf(r), // الطلبات الفردية صاحبها المستخدم رقم 1
       name: 'محمد صالح',
       countryCode: 'sa',
       headline: 'مبرمج',
       online: r.id % 3 === 0,
     },
     offers,
+    deliveredAt:
+      status === 'completed' ? new Date(Date.now() - 86_400_000).toISOString() : undefined,
   };
 }
 
@@ -170,6 +183,43 @@ export class RequestsService {
     });
   }
 
+  /** العروض اللي قدمتها أنا (على طلبات الناس) */
+  async offersBy(freelancerId: number): Promise<MyOffer[]> {
+    await delay(300);
+
+    return MOCK.flatMap((r): MyOffer[] => {
+      const d = this.ensure(r.id);
+      const offer = d?.offers.find((o) => o.freelancerId === freelancerId);
+      if (!d || !offer) return [];
+
+      return [
+        {
+          offer: { ...offer },
+          request: { ...r, offersCount: d.offers.length },
+          requestStatus: d.status,
+          delivered: !!d.deliveredAt,
+        },
+      ];
+    });
+  }
+
+  /** تعديل عرضي: قبل القبول بس، وعلى طلب لسه مفتوح */
+  updateOffer(requestId: number, offerId: number, o: OfferInput): Promise<void> {
+    return this.mutate(requestId, 500, (d) => {
+      const offer = d.offers.find((x) => x.id === offerId);
+      if (!offer || offer.status !== 'pending' || d.status !== 'open')
+        throw new Error('not_editable');
+
+      offer.price = o.price;
+      offer.durationDays = o.durationDays;
+      offer.message = o.message;
+    });
+  }
+
+  async report(_requestId: number, _report: ReportInput): Promise<void> {
+    await delay(500); // مؤقت: API call
+  }
+
   // ---------- التفاصيل ----------
 
   async getById(id: number): Promise<RequestDetail | null> {
@@ -207,11 +257,14 @@ export class RequestsService {
     return id;
   }
 
-  addOffer(id: number, o: OfferInput, freelancerName: string): Promise<void> {
+  addOffer(id: number, o: OfferInput, author: { id: number; name: string }): Promise<void> {
     return this.mutate(id, 500, (d) => {
+      if (d.offers.some((x) => x.freelancerId === author.id)) throw new Error('duplicate_offer');
+
       d.offers.unshift({
         id: Date.now(),
-        freelancerName,
+        freelancerId: author.id,
+        freelancerName: author.name,
         countryCode: 'sa',
         headline: 'مشتغل',
         rating: 0,
@@ -254,7 +307,9 @@ export class RequestsService {
 
   async deliver(id: number, _input: DeliveryInput): Promise<void> {
     await delay(700);
-    if (!MOCK.some((r) => r.id === id)) throw new Error('not_found');
+    const d = this.ensure(id);
+    if (!d) throw new Error('not_found');
+    d.deliveredAt = new Date().toISOString();
   }
 
   /** نمط مشترك: استنى شوية (الشبكة)، وعدّل الطلب لو موجود */

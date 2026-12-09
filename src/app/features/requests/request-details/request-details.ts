@@ -44,6 +44,14 @@ export class RequestDetailsPage {
 
   protected readonly loginParams = computed(() => ({ returnUrl: `/requests/${this.id()}` }));
 
+  protected readonly meId = computed(() => this.auth.user()?.id ?? null);
+
+  /** عرضي أنا على الطلب ده (لو قدمت) */
+  protected readonly myOffer = computed(() => {
+    const id = this.meId();
+    return id === null ? null : (this.data()?.offers.find((o) => o.freelancerId === id) ?? null);
+  });
+
   protected readonly statusLabel: Record<RequestStatus, string> = {
     open: 'مفتوح',
     stopped: 'متوقف',
@@ -111,7 +119,7 @@ export class RequestDetailsPage {
   protected addOffer(offer: OfferInput): void {
     const d = this.data();
     const user = this.auth.user();
-    if (d && user) void this.act(() => this.service.addOffer(d.id, offer, user.name));
+    if (d && user) void this.act(() => this.service.addOffer(d.id, offer, user));
   }
 
   protected async remove(d: RequestDetail): Promise<void> {

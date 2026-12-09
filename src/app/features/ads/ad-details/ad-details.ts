@@ -23,7 +23,7 @@ import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { Flag } from '../../../shared/ui/flag/flag';
 import { Rating } from '../../../shared/ui/rating/rating';
 import { AdCommentCard } from '../components/ad-comment/ad-comment';
-import { ReportDialog } from '../components/report-dialog/report-dialog';
+import { ReportDialog } from '../../../shared/ui/report-dialog/report-dialog';
 import { ToastService } from '@core/services/toast-service';
 
 @Component({

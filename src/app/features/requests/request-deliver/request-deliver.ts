@@ -1,6 +1,7 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AdsService } from '../../../core/services/ads-service';
 import { FileUpload } from '../../../shared/ui/file-upload/file-upload';
 import { FormField } from '../../../shared/ui/form-field/form-field';
 import { FormPage } from '../../../shared/ui/form-page/form-page';
@@ -13,10 +14,19 @@ import { RequestsService } from '../requests-service';
 })
 export class RequestDeliver {
   private readonly fb = inject(FormBuilder);
-  private readonly service = inject(RequestsService);
+  private readonly requests = inject(RequestsService);
+  private readonly ads = inject(AdsService);
 
-  /** من الـ URL: /requests/:id/deliver */
+  /** من الـ URL: رقم الطلب أو رقم الطلب الجاي من إعلان */
   readonly id = input.required<string>();
+  /** من data في الـ Route: 'request' (طلب عادي) أو 'order' (طلب جاي من إعلان) */
+  readonly kind = input<'request' | 'order'>('request');
+
+  protected readonly back = computed(() =>
+    this.kind() === 'order'
+      ? { link: ['/account/ads'], label: 'العودة لإعلاناتي' }
+      : { link: ['/account/offers'], label: 'العودة لعروضي' },
+  );
 
   protected readonly submitting = signal(false);
   protected readonly sent = signal(false);
@@ -46,7 +56,12 @@ export class RequestDeliver {
     this.serverError.set(null);
     try {
       const { details, files } = this.form.getRawValue();
-      await this.service.deliver(Number(this.id()), { details: details.trim(), files });
+      const id = Number(this.id());
+      const payload = { details: details.trim(), files };
+
+      await (this.kind() === 'order'
+        ? this.ads.deliverOrder(id, payload)
+        : this.requests.deliver(id, payload));
       this.sent.set(true);
     } catch {
       this.serverError.set('تعذر تسليم الطلب، تأكد من الرابط وحاول مرة أخرى');

@@ -36,6 +36,7 @@ export interface RequestOwner {
 
 export interface Offer {
   id: number;
+  freelancerId: number; // صاحب العرض
   freelancerName: string;
   countryCode: string;
   headline: string;
@@ -61,6 +62,7 @@ export interface RequestDetail extends RequestItem {
   attachments: Attachment[];
   owner: RequestOwner;
   offers: Offer[];
+  deliveredAt?: string; // وقت ما المشتغل سلّم الطلب
 }
 
 export interface RequestInput {
@@ -77,4 +79,12 @@ export interface DeliveryInput {
 export interface MyRequest extends RequestItem {
   status: RequestStatus;
   accepted: Offer | null;
+}
+
+/** عرض قدّمته أنا (لصفحة "العروض"): العرض + الطلب اللي اتقدّم عليه وحالته */
+export interface MyOffer {
+  offer: Offer;
+  request: RequestItem;
+  requestStatus: RequestStatus;
+  delivered: boolean;
 }
