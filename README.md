@@ -23,18 +23,17 @@ An Arabic-first (RTL) marketplace frontend that connects clients with freelancer
 - [Disclaimer](#disclaimer)
 - [Author](#author)
 
-
 ## Screenshots
+
 Add images to docs/screenshots/ and uncomment this section.
 
-| Home | Requests list | Request details |
-|---|---|---|
+| Home                               | Requests list                              | Request details                                  |
+| ---------------------------------- | ------------------------------------------ | ------------------------------------------------ |
 | ![Home](docs/screenshots/home.png) | ![Requests](docs/screenshots/requests.png) | ![Details](docs/screenshots/request-details.png) |
 
-| Freelancer profile | My account | Mobile |
-|---|---|---|
+| Freelancer profile                       | My account                             | Mobile |
+| ---------------------------------------- | -------------------------------------- | ------ |
 | ![Profile](docs/screenshots/profile.png) | ![Mobile](docs/screenshots/mobile.png) |
-
 
 ## Highlights
 
@@ -48,10 +47,12 @@ Add images to docs/screenshots/ and uncomment this section.
 ## Features
 
 ### Public site
+
 - Home page: hero, quote-request form, intro video, "how it works" journeys for freelancers and clients, featured services, contact form.
 - Responsive navbar with guest and signed-in states, global search bar, and footer.
 
 ### Authentication and onboarding
+
 - Registration flow: account type (freelancer / client, individual / company) → phone number → OTP verification → credentials → location.
 - Entry points are context-aware: the "Become a freelancer" button skips the role question.
 - Login with `returnUrl` support, so users land back where they were after signing in.
@@ -59,6 +60,7 @@ Add images to docs/screenshots/ and uncomment this section.
 - Freelancer onboarding wizard: personal info with file upload, profile (avatar, headline, bio), optional company details, and a skills picker (category tree with tri-state checkboxes, search, and chips).
 
 ### Marketplace
+
 - **Requests**, **Ads**, and **Freelancers** listings with text search (Arabic-normalized), category tree filter, city filter, rating and "online now" filters, pagination, and loading / empty / error states.
 - **Request details** with three viewer modes (guest, owner, other freelancer): offers list, offer form, accept/reject with confirmation, stop/resume/delete, attachments, sharing.
 - **Ad details**: image carousel, contact actions, favorites, share (Web Share API with clipboard fallback), report dialog, questions to the advertiser, nested comment threads for the owner, similar ads.
@@ -66,22 +68,23 @@ Add images to docs/screenshots/ and uncomment this section.
 - Forms: request a quote, publish an ad (with a commission agreement dialog), deliver work.
 
 ### My account
+
 - Account shell with sidebar: avatar, profile completion, availability switch (optimistic update), role-aware menu with notification dots.
 - Personal profile and notifications (mark as read, unread badge in the navbar).
-- **My requests**, **My offers**, **My ads**: tabbed workflows following the status flow *open → in progress → completed*, with delivery, confirmation of completion, offer editing, and reporting.
+- **My requests**, **My offers**, **My ads**: tabbed workflows following the status flow _open → in progress → completed_, with delivery, confirmation of completion, offer editing, and reporting.
 
 ## Tech stack
 
-| Area | Choice |
-|---|---|
-| Framework | Angular 22 (standalone components, signals, `resource()`, new control flow) |
-| Language | TypeScript 6 |
-| Styling | Bootstrap 5 (RTL build), SCSS, CSS custom properties for design tokens |
-| Icons & flags | Bootstrap Icons, `flag-icons` (SVGs copied as assets) |
-| Forms | Reactive Forms with custom `ControlValueAccessor` controls |
-| QR codes | `qrcode` |
-| Fonts | Cairo (UI text) |
-| Tooling | Angular CLI, npm |
+| Area          | Choice                                                                      |
+| ------------- | --------------------------------------------------------------------------- |
+| Framework     | Angular 22 (standalone components, signals, `resource()`, new control flow) |
+| Language      | TypeScript 6                                                                |
+| Styling       | Bootstrap 5 (RTL build), SCSS, CSS custom properties for design tokens      |
+| Icons & flags | Bootstrap Icons, `flag-icons` (SVGs copied as assets)                       |
+| Forms         | Reactive Forms with custom `ControlValueAccessor` controls                  |
+| QR codes      | `qrcode`                                                                    |
+| Fonts         | Cairo (UI text)                                                             |
+| Tooling       | Angular CLI, npm                                                            |
 
 ## Architecture
 
@@ -111,23 +114,23 @@ src/app/
 
 ### Main routes
 
-| Route | Description |
-|---|---|
-| `/` | Home |
-| `/requests`, `/requests/:id` | Requests list and details |
-| `/requests/new`, `/requests/:id/deliver` | Create a request, deliver work (signed in) |
-| `/ads`, `/ads/:id`, `/ads/new` | Ads list, details, publish (freelancers) |
-| `/freelancers`, `/freelancers/:id` | Freelancers list and public profile |
-| `/auth/*`, `/signup/*` | Login and registration steps |
-| `/onboarding/*` | Freelancer onboarding wizard |
-| `/account/*` | Profile, notifications, my requests, my offers, my ads |
+| Route                                    | Description                                            |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `/`                                      | Home                                                   |
+| `/requests`, `/requests/:id`             | Requests list and details                              |
+| `/requests/new`, `/requests/:id/deliver` | Create a request, deliver work (signed in)             |
+| `/ads`, `/ads/:id`, `/ads/new`           | Ads list, details, publish (freelancers)               |
+| `/freelancers`, `/freelancers/:id`       | Freelancers list and public profile                    |
+| `/auth/*`, `/signup/*`                   | Login and registration steps                           |
+| `/onboarding/*`                          | Freelancer onboarding wizard                           |
+| `/account/*`                             | Profile, notifications, my requests, my offers, my ads |
 
 ## Notable engineering decisions
 
 1. **URL as the source of truth for list state.** `urlFilters()` (`shared/utils/url-filters.ts`) parses query params into a typed filter signal, debounces text input, resets pagination when filters change, and clears everything with one call. Lists refetch through `resource()`, so links are shareable and Back / Refresh behave.
 2. **Declarative data loading.** Pages use `resource()` with consistent loading, error, empty, and retry states. Some resources are keyed on the signed-in user (e.g. notifications), so data is cleared on sign-out instead of leaking across sessions.
 3. **Optimistic UI with rollback.** Toggling availability updates the screen immediately and restores the previous value if the call fails (`features/account/account-service.ts`).
-4. **One source of truth for workflow state.** A request's status drives the public listing and the "My requests" tabs. Accepting an offer moves the request to *in progress* and rejects other pending offers, and the service rejects duplicate or invalid transitions rather than trusting the UI.
+4. **One source of truth for workflow state.** A request's status drives the public listing and the "My requests" tabs. Accepting an offer moves the request to _in progress_ and rejects other pending offers, and the service rejects duplicate or invalid transitions rather than trusting the UI.
 5. **Custom form controls.** `ControlValueAccessor` implementations for OTP (auto-advance, paste, SMS autofill hint, Arabic-Indic digit normalization), phone, password, file upload (type and size validation, drag and drop), and avatar upload.
 6. **Platform-first primitives.** The modal uses the native `<dialog>` element (focus management, `Esc`, backdrop) instead of a library; tabs are real links with `aria-current`; toasts use a live region.
 7. **RTL details.** Logical properties (`inset-inline-*`), scroll direction handled in the carousel, mirrored chevrons, and `dir="ltr"` islands for emails and phone numbers.
@@ -163,6 +166,7 @@ npm run build
 **Implemented:** public site, authentication and onboarding, three listings, three detail pages, quote / ad / delivery forms, and the account area (profile, notifications, requests, offers, ads).
 
 **Planned:**
+
 - [ ] Backend integration (`HttpClient`, auth token handling, interceptors, error mapping)
 - [ ] Edit screens for account, requests, and ads
 - [ ] Messaging (chat) and wallet
@@ -177,3 +181,4 @@ This repository contains a frontend implementation built for portfolio and learn
 ## Author
 
 Built by **Mostafa Omar** (مصطفى عمر) — [@Mostafa3mar25](https://github.com/Mostafa3mar25).
+**[Live demo →](https://shogol-frontend.vercel.app/)** — sign in with any username and password.
