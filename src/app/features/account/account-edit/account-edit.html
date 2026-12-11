@@ -1,0 +1,23 @@
+<h1 class="h5 fw-bold mb-3">تعديل حسابي</h1>
+
+@if (me.isLoading() && !data()) {
+  <div class="sg-card p-4 placeholder-glow">
+    <span class="placeholder col-4 d-block mb-3"></span>
+    <span class="placeholder col-12 d-block mb-2"></span>
+    <span class="placeholder col-10 d-block"></span>
+  </div>
+} @else if (me.error()) {
+  <div class="sg-card">
+    <sg-empty-state
+      icon="bi-exclamation-triangle"
+      title="تعذر تحميل بيانات حسابك"
+      message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+    >
+      <button type="button" class="btn btn-primary btn-sm" (click)="me.reload()">
+        إعادة المحاولة
+      </button>
+    </sg-empty-state>
+  </div>
+} @else if (data(); as p) {
+  <sg-profile-form [profile]="p" [busy]="saving()" (submitted)="save($event)" />
+}

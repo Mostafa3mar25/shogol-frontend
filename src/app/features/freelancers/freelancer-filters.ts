@@ -5,6 +5,8 @@ import {
   parseListFilters,
 } from '../../shared/utils/list-filters';
 import { FreelancerFilters } from './freelancer.model';
+import { FormBuilder, Validators } from '@angular/forms';
+import { inject } from '@angular/core';
 
 export function parseFreelancerFilters(p: ParamMap): FreelancerFilters {
   const rating = Math.floor(Number(p.get('rating')));

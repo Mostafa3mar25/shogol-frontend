@@ -1,4 +1,5 @@
 import { Route, Routes } from '@angular/router';
+import { unsavedChangesGuard } from '../../shared/utils/unsaved-changes.guard';
 
 const placeholder = (path: string, title: string): Route => ({
   path,
@@ -35,11 +36,14 @@ export const ACCOUNT_ROUTES: Routes = [
         path: 'ads',
         loadComponent: () => import('./my-ads/my-ads').then((m) => m.MyAdsPage),
       },
-      // لسه ما اتبنتش (هنبنيها في المراحل الجاية)
+      {
+        path: 'edit',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./account-edit/account-edit').then((m) => m.AccountEditPage),
+      },
 
       placeholder('client-requests', 'طلبات العملاء'),
 
-      placeholder('edit', 'تعديل حسابي'),
       placeholder('wallet', 'المحفظة الإلكترونية'),
       placeholder('settings', 'إعدادات الحساب'),
     ],

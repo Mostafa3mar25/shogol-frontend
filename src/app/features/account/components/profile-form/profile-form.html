@@ -1,0 +1,395 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <!-- معلوماتك الشخصية -->
+  <div class="sg-card p-4 mb-3">
+    <h2 class="sg-h">معلوماتك الشخصية</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <sg-form-field
+          label="الاسم باللغة العربية"
+          forId="pf-name"
+          [required]="true"
+          [control]="form.controls.name"
+          [messages]="{
+            required: 'اكتب اسمك',
+            pattern: 'اكتب اسماً صحيحاً',
+            minlength: 'الاسم 3 حروف على الأقل',
+          }"
+        >
+          <input id="pf-name" class="form-control" formControlName="name" autocomplete="name" />
+        </sg-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <sg-form-field
+          label="الاسم باللغة الإنجليزية"
+          forId="pf-name-en"
+          [control]="form.controls.nameEn"
+          [messages]="{ pattern: 'حروف إنجليزية فقط' }"
+        >
+          <input
+            id="pf-name-en"
+            class="form-control"
+            dir="ltr"
+            formControlName="nameEn"
+            placeholder="Name"
+          />
+        </sg-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <sg-form-field
+          label="رقم الجوال"
+          forId="pf-phone"
+          hint="لتغيير رقم الجوال تواصل مع الدعم، لأن التغيير يحتاج تحققاً برمز."
+        >
+          <sg-phone-input [formControl]="phone" inputId="pf-phone" />
+        </sg-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <sg-form-field
+          label="البريد الإلكتروني"
+          forId="pf-email"
+          [required]="true"
+          [control]="form.controls.email"
+          [messages]="{ required: 'اكتب البريد الإلكتروني', email: 'اكتب بريداً إلكترونياً صحيحاً' }"
+        >
+          <input
+            id="pf-email"
+            type="email"
+            class="form-control"
+            dir="ltr"
+            formControlName="email"
+            autocomplete="email"
+          />
+        </sg-form-field>
+      </div>
+
+      @if (isFreelancer()) {
+        <div class="col-md-6">
+          <sg-form-field
+            label="المسمى الوظيفي"
+            forId="pf-headline"
+            [required]="true"
+            [control]="form.controls.headline"
+            [messages]="{
+              required: 'اكتب مسماك الوظيفي',
+              pattern: 'اكتب مسمى صحيحاً',
+              maxlength: 'المسمى طويل (60 حرفاً كحد أقصى)',
+            }"
+          >
+            <input
+              id="pf-headline"
+              class="form-control"
+              formControlName="headline"
+              placeholder="مثال: مهندس برمجيات"
+            />
+          </sg-form-field>
+        </div>
+      }
+
+      <div class="col-md-6">
+        <sg-form-field
+          label="الجنسية"
+          forId="pf-nationality"
+          [required]="true"
+          [control]="form.controls.nationality"
+          [messages]="{ required: 'اختر الجنسية' }"
+        >
+          <select id="pf-nationality" class="form-select" formControlName="nationality">
+            @for (c of countries; track c.code) {
+              <option [value]="c.code">{{ c.nationality }}</option>
+            }
+          </select>
+        </sg-form-field>
+      </div>
+
+      <fieldset class="col-12">
+        <legend class="sg-label float-none">النوع</legend>
+        <div class="d-flex gap-4">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="pf-male"
+              value="male"
+              formControlName="gender"
+            />
+            <label class="form-check-label" for="pf-male">ذكر</label>
+          </div>
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="radio"
+              id="pf-female"
+              value="female"
+              formControlName="gender"
+            />
+            <label class="form-check-label" for="pf-female">أنثى</label>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <!-- نوع الحساب -->
+  <div class="sg-card p-4 mb-3">
+    <h2 class="sg-h">نوع الحساب</h2>
+    <fieldset class="mb-3">
+      <legend class="visually-hidden">نوع الحساب</legend>
+      <div class="d-flex gap-4">
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="pf-individual"
+            value="individual"
+            formControlName="entity"
+          />
+          <label class="form-check-label" for="pf-individual">فرد</label>
+        </div>
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="pf-company"
+            value="company"
+            formControlName="entity"
+          />
+          <label class="form-check-label" for="pf-company">مؤسسة</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <sg-form-field
+      label="رقم الهوية الوطنية أو جواز السفر"
+      forId="pf-nid"
+      [control]="form.controls.nationalId"
+      hint="اتركه فارغاً للإبقاء على الرقم الحالي، أو اكتب رقماً جديداً لتغييره."
+      [messages]="{ pattern: 'اكتب رقماً صحيحاً (حروف إنجليزية وأرقام فقط)' }"
+    >
+      <input
+        id="pf-nid"
+        class="form-control"
+        dir="ltr"
+        formControlName="nationalId"
+        [placeholder]="'••••••' + profile().nationalIdLast4"
+        autocomplete="off"
+      />
+    </sg-form-field>
+  </div>
+
+  <!-- نبذة -->
+  <div class="sg-card p-4 mb-3">
+    <h2 class="sg-h">نبذة عني</h2>
+    <sg-form-field
+      label="نبذة"
+      forId="pf-bio"
+      [control]="form.controls.bio"
+      [messages]="{ maxlength: 'النبذة أطول من المسموح (500 حرف)' }"
+    >
+      <textarea
+        id="pf-bio"
+        rows="5"
+        class="form-control"
+        formControlName="bio"
+        placeholder="اكتب هنا"
+      ></textarea>
+    </sg-form-field>
+  </div>
+
+  <!-- الموقع -->
+  <div class="sg-card p-4 mb-3">
+    <h2 class="sg-h">موقعك</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <sg-form-field
+          label="البلد"
+          forId="pf-country"
+          [required]="true"
+          [control]="form.controls.countryCode"
+          [messages]="{ required: 'اختر البلد' }"
+        >
+          <select id="pf-country" class="form-select" formControlName="countryCode">
+            <option value="" disabled>البلد</option>
+            @for (c of countries; track c.code) {
+              <option [value]="c.code">{{ c.name }}</option>
+            }
+          </select>
+        </sg-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <sg-form-field
+          label="المدينة"
+          forId="pf-city"
+          [required]="true"
+          [control]="form.controls.city"
+          [messages]="{ required: 'اختر المدينة' }"
+        >
+          <select id="pf-city" class="form-select" formControlName="city">
+            <option value="" disabled>المدينة</option>
+            @for (c of cities(); track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </sg-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <sg-form-field
+          label="المنطقة"
+          forId="pf-region"
+          [control]="form.controls.region"
+          [messages]="{ maxlength: 'اسم المنطقة طويل' }"
+        >
+          <input
+            id="pf-region"
+            class="form-control"
+            formControlName="region"
+            placeholder="اختياري"
+          />
+        </sg-form-field>
+      </div>
+    </div>
+  </div>
+
+  @if (isFreelancer()) {
+    <!-- مجالات الاختصاص -->
+    <div class="sg-card p-4 mb-3" id="skills-section" tabindex="-1">
+      <h2 class="sg-h">مجالات الاختصاص</h2>
+      <p class="small text-secondary">اختر مجالات خبرتك ليظهر ملفك للعملاء المناسبين.</p>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 border rounded-3 p-2">
+        @for (s of skillItems(); track s.id) {
+          <span class="sg-chip sg-chip--teal">
+            <span class="sg-chip-name">{{ s.name }}</span>
+            <button type="button" [attr.aria-label]="'إزالة ' + s.name" (click)="removeSkill(s.id)">
+              ×
+            </button>
+          </span>
+        }
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm ms-auto"
+          (click)="skillsOpen.set(true)"
+        >
+          <i class="bi bi-plus-lg me-1"></i>اختر المجالات
+        </button>
+      </div>
+
+      @if (tried() && skills().length === 0) {
+        <div class="text-danger small mt-2" role="alert">اختر مجالاً واحداً على الأقل</div>
+      }
+    </div>
+
+    <!-- الشهادات والدورات -->
+    <div class="sg-card p-4 mb-3">
+      <h2 class="sg-h">الشهادات والدورات</h2>
+      <sg-level-rows
+        [array]="form.controls.credentials"
+        idPrefix="pf-cred-"
+        labelText="اسم الشهادة أو الدورة"
+        placeholder="مثال: دورة جافا سكريبت"
+        addText="أضف شهادة أو عملاً سابقاً"
+      />
+    </div>
+
+    <!-- اللغات -->
+    <div class="sg-card p-4 mb-3">
+      <h2 class="sg-h">اللغات</h2>
+      <sg-level-rows
+        [array]="form.controls.languages"
+        idPrefix="pf-lang-"
+        labelText="اللغة"
+        placeholder="مثال: اللغة العربية"
+        addText="أضف لغة"
+        [max]="8"
+      />
+    </div>
+
+    <!-- صور الأعمال والشهادات -->
+    <div class="sg-card p-4 mb-3">
+      <h2 class="sg-h">صور الأعمال والشهادات</h2>
+      @if (keptPortfolio().length) {
+        <ul class="d-flex flex-wrap gap-2 list-unstyled mb-3">
+          @for (img of keptPortfolio(); track img.id) {
+            <li class="sg-chip sg-chip--teal">
+              <span class="sg-chip-name">{{ img.alt }}</span>
+              <button
+                type="button"
+                [attr.aria-label]="'حذف ' + img.alt"
+                (click)="removePortfolio(img.id)"
+              >
+                ×
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <sg-file-upload formControlName="newFiles" />
+    </div>
+
+    <!-- مواقع شغلي الأخرى -->
+    <div class="sg-card p-4 mb-3" formGroupName="sites">
+      <h2 class="sg-h">مواقع شغلي الأخرى</h2>
+      <div class="row g-3">
+        @for (pl of platforms; track pl.key) {
+          <div class="col-md-6">
+            <sg-form-field
+              [label]="pl.label"
+              [forId]="'pf-site-' + pl.key"
+              [control]="form.controls.sites.controls[pl.key]"
+              [messages]="{ url: 'اكتب رابطاً صحيحاً' }"
+            >
+              <input
+                [id]="'pf-site-' + pl.key"
+                class="form-control"
+                dir="ltr"
+                [formControlName]="pl.key"
+                placeholder="رابط حسابك"
+                autocomplete="off"
+              />
+            </sg-form-field>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <div
+    class="sticky-bottom bg-white border rounded-3 p-3 d-flex justify-content-between align-items-center"
+  >
+    <a routerLink="/account/profile" class="btn btn-light">إلغاء</a>
+    <button type="submit" class="btn btn-primary px-5" [disabled]="busy()">
+      @if (busy()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      حفظ التعديلات
+    </button>
+  </div>
+</form>
+
+<!-- نافذة اختيار المجالات: برا الـ <form> عشان Enter في خانة البحث ما يبعتش الفورم -->
+<sg-modal [(open)]="skillsOpen" label="اختيار مجالات الاختصاص" [width]="520">
+  <h2 class="h6 fw-bold mb-3">مجالات الاختصاص</h2>
+  <input
+    #q
+    type="search"
+    class="form-control mb-3"
+    placeholder="ابحث هنا"
+    aria-label="ابحث عن مجال"
+    (input)="skillsQuery.set(q.value)"
+  />
+  <div class="mb-3" style="max-height: 45vh; overflow-y: auto">
+    <sg-category-tree
+      [categories]="categories"
+      [query]="skillsQuery()"
+      [selected]="skills()"
+      (selectedChange)="setSkills($event)"
+    />
+  </div>
+  <button type="button" class="btn btn-primary w-100" (click)="skillsOpen.set(false)">
+    تم ({{ skills().length }})
+  </button>
+</sg-modal>
