@@ -1,0 +1,98 @@
+<section class="sg-chat sg-card d-flex flex-column" aria-label="المحادثة">
+  <header class="d-flex align-items-center gap-3 p-3 border-bottom">
+    <!-- على الموبايل بس: رجوع لقائمة المحادثات (c: null بيشيل الـ param من الرابط) -->
+    <a
+      [routerLink]="[]"
+      [queryParams]="{ c: null }"
+      class="btn btn-light btn-sm d-lg-none"
+      aria-label="العودة للمحادثات"
+      ><i class="bi bi-chevron-right"></i
+    ></a>
+
+    <sg-avatar [size]="44" [online]="conversation().participant.online" />
+
+    <div class="flex-grow-1">
+      <div class="small fw-bold">{{ conversation().participant.name }}</div>
+      <div class="small text-secondary">
+        @if (typing()) {
+          <span class="text-primary">يكتب الآن…</span>
+        } @else {
+          {{ conversation().participant.subtitle }}
+        }
+      </div>
+    </div>
+
+    @if (conversation().participant.profileId; as profileId) {
+      <a [routerLink]="['/freelancers', profileId]" class="btn btn-primary btn-sm">الملف الشخصي</a>
+    }
+  </header>
+
+  <div #box class="sg-messages flex-grow-1 p-3" role="log" aria-live="polite" aria-label="الرسائل">
+    @for (m of conversation().messages; track m.id) {
+      <div class="sg-row" [class.mine]="m.mine">
+        <div
+          class="sg-bubble"
+          [class.sending]="m.status === 'sending'"
+          [class.failed]="m.status === 'failed'"
+        >
+          <p class="mb-1">{{ m.text }}</p>
+
+          <div class="sg-meta">
+            <span>{{ m.createdAt | arTime }}</span>
+            @if (m.mine) {
+              @switch (m.status) {
+                @case ('sending') {
+                  <i class="bi bi-clock" aria-hidden="true"></i
+                  ><span class="visually-hidden">جاري الإرسال</span>
+                }
+                @case ('sent') {
+                  <i class="bi bi-check2" aria-hidden="true"></i
+                  ><span class="visually-hidden">تم الإرسال</span>
+                }
+              }
+            }
+          </div>
+
+          @if (m.status === 'failed') {
+            <button
+              type="button"
+              class="btn btn-link btn-sm p-0 text-danger"
+              (click)="retried.emit(m.id)"
+            >
+              <i class="bi bi-exclamation-circle me-1"></i>فشل الإرسال، إعادة المحاولة
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (typing()) {
+      <div class="sg-row">
+        <div class="sg-bubble sg-typing" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="d-flex align-items-end gap-2 p-3 border-top">
+    <textarea
+      class="form-control"
+      rows="1"
+      maxlength="1000"
+      [formControl]="text"
+      placeholder="ارسال رسالة ..."
+      aria-label="اكتب رسالتك"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="!canSend()"
+      aria-label="إرسال"
+      (click)="send()"
+    >
+      <i class="bi bi-send sg-flip"></i>
+    </button>
+  </div>
+</section>

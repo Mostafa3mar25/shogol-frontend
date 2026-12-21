@@ -146,9 +146,4 @@ export class FreelancersService {
     const base = MOCK.find((p) => p.id === id);
     return base ? buildProfile(base) : null;
   }
-
-  /** "شغلني": بيوصّل طلب العميل للمشتغل. مؤقت لحد ما الرسائل والـ API يجهزوا */
-  async contact(_id: number, _request: HireRequest): Promise<void> {
-    await delay(600);
-  }
 }

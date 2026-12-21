@@ -27,6 +27,12 @@ export const routes: Routes = [
           import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
       },
       {
+        path: 'messages',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/messages/messages-page/messages-page').then((m) => m.MessagesPage),
+      },
+      {
         path: 'orders/:id/deliver',
         canActivate: [freelancerGuard],
         data: { kind: 'order' }, // الصفحة بتقرأها كـ input اسمه kind

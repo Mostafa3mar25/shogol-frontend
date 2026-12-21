@@ -19,6 +19,7 @@ import { FreelancersService } from '../freelancers-service';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
 
 import { ToastService } from '../../../core/services/toast-service';
+import { MessagesService } from '../../../core/services/messages-service';
 
 @Component({
   selector: 'sg-freelancer-profile',
@@ -46,6 +47,7 @@ export class FreelancerProfilePage {
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
   private readonly toast = inject(ToastService);
+  private readonly messages = inject(MessagesService);
 
   /** من الـ URL: /freelancers/:id (بيجي كنص) */
   readonly id = input.required<string>();
@@ -129,9 +131,19 @@ export class FreelancerProfilePage {
 
     this.hiring.set(true);
     try {
-      await this.service.contact(d.id, request);
+      // الطلب بقى رسالة في محادثة مع المشتغل
+      await this.messages.start(
+        {
+          key: `freelancer:${d.id}`,
+          name: d.name,
+          subtitle: d.headline,
+          online: d.online,
+          profileId: d.id,
+        },
+        `طلب خدمة: ${request.subject}\n\n${request.details}`,
+      );
       this.hireOpen.set(false);
-      this.toast.success(`تم إرسال طلبك إلى ${d.name}، وسيتواصل معك قريباً`);
+      this.toast.success(`تم إرسال طلبك إلى ${d.name}، وستجده في الرسائل`);
     } catch {
       this.toast.error('تعذر إرسال الطلب، حاول مرة أخرى');
     } finally {

@@ -69,8 +69,11 @@
             class="btn btn-primary btn-sm px-3"
             >كن مشتغل</a
           >
-          <a routerLink="/messages" class="sg-icon-btn" aria-label="الرسائل">
+          <a routerLink="/messages" class="sg-icon-btn position-relative" aria-label="الرسائل">
             <i class="bi bi-chat-square-text"></i>
+            @if (messages.unread() > 0) {
+              <span class="sg-dot"><span class="visually-hidden">رسائل غير مقروءة</span></span>
+            }
           </a>
           <button type="button" class="sg-icon-btn position-relative" aria-label="الإشعارات">
             <i class="bi bi-bell"></i>

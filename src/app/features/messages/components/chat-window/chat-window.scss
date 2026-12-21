@@ -1,0 +1,38 @@
+:host { display: block; }
+
+.sg-chat { height: min(70vh, 640px); }
+
+.sg-messages {
+  display: flex; flex-direction: column; gap: .6rem;
+  overflow-y: auto; background: var(--sg-bg);
+}
+
+// رسايلي على اليمين (بداية السطر)، وردود الطرف التاني على الشمال
+.sg-row { display: flex; justify-content: flex-end; }
+.sg-row.mine { justify-content: flex-start; }
+
+.sg-bubble {
+  max-width: min(75%, 480px); padding: .6rem .85rem; border-radius: .9rem;
+  background: #e6f6f6; overflow-wrap: anywhere;
+
+  p { white-space: pre-wrap; } // الأسطر الجديدة بتظهر
+}
+.sg-row.mine .sg-bubble { background: #fff; border: 1px solid var(--sg-border); }
+.sg-bubble.sending { opacity: .65; }
+.sg-bubble.failed { border: 1px solid var(--bs-danger, #dc3545); }
+
+.sg-meta { display: flex; align-items: center; gap: .35rem; font-size: .72rem; color: var(--sg-muted); }
+
+// السهم بيشاور يمين افتراضياً، وفي الـ RTL لازم يشاور شمال
+.sg-flip { display: inline-block; transform: scaleX(-1); }
+
+.sg-typing { display: inline-flex; gap: 4px; padding: .7rem .9rem; }
+.sg-typing span {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--sg-muted);
+  animation: sg-blink 1s infinite;
+}
+.sg-typing span:nth-child(2) { animation-delay: .15s; }
+.sg-typing span:nth-child(3) { animation-delay: .3s; }
+
+@keyframes sg-blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sg-typing span { animation: none; } }

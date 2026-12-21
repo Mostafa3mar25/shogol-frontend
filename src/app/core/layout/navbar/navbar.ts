@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../auth/auth-service';
 import { NotificationsService } from '../../services/notifications-service';
+import { MessagesService } from '../../services/messages-service';
 
 @Component({
   selector: 'sg-navbar',
@@ -15,6 +16,7 @@ export class Navbar {
   protected readonly auth = inject(AuthService);
   protected readonly notifications = inject(NotificationsService);
   protected readonly open = signal(false);
+  protected readonly messages = inject(MessagesService);
 
   protected readonly links = [
     { label: 'الرئيسية', path: '/', exact: true },

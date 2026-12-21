@@ -1,0 +1,53 @@
+<div class="container py-4">
+  <nav aria-label="مسار التنقل" class="small mb-3 d-flex align-items-center">
+    <a routerLink="/">الرئيسية</a>
+    <i class="bi bi-chevron-left mx-2 text-secondary"></i>
+    <span>الرسائل</span>
+  </nav>
+
+  @if (list.isLoading() && !list.value()) {
+    <div class="sg-card p-4 placeholder-glow">
+      <span class="placeholder col-4 d-block mb-3"></span>
+      <span class="placeholder col-12 d-block mb-2"></span>
+      <span class="placeholder col-10 d-block"></span>
+    </div>
+  } @else if (list.error()) {
+    <div class="sg-card">
+      <sg-empty-state
+        icon="bi-exclamation-triangle"
+        title="تعذر تحميل الرسائل"
+        message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+      >
+        <button type="button" class="btn btn-primary btn-sm" (click)="list.reload()">
+          إعادة المحاولة
+        </button>
+      </sg-empty-state>
+    </div>
+  } @else {
+    <div class="row g-3">
+      <!-- على الموبايل: إما القائمة أو المحادثة. على الشاشات الكبيرة: الاتنين مع بعض -->
+      <div class="col-lg-4 d-lg-block" [class.d-none]="active()">
+        <sg-conversation-list [conversations]="conversations()" [activeId]="active()?.id ?? null" />
+      </div>
+
+      <div class="col-lg-8 d-lg-block" [class.d-none]="!active()">
+        @if (active(); as a) {
+          <sg-chat-window
+            [conversation]="a"
+            [typing]="typing()"
+            (sent)="send(a.id, $event)"
+            (retried)="retry(a.id, $event)"
+          />
+        } @else {
+          <div class="sg-card">
+            <sg-empty-state
+              icon="bi-chat-dots"
+              title="اختر محادثة"
+              message="اختر محادثة من القائمة لعرض الرسائل"
+            />
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
