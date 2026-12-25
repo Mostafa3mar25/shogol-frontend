@@ -1,0 +1,16 @@
+details { border-bottom: 1px dashed #cfd6dd; }
+
+summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 0; font-weight: 700; color: var(--sg-navy);
+  cursor: pointer; list-style: none; // بنخفي سهم المتصفح
+}
+summary::-webkit-details-marker { display: none; } // نفس الشيء في سفاري
+
+// + مقفول، − مفتوح (على الشمال في الـ RTL تلقائياً)
+summary::after { content: '+'; font-size: 1.5rem; line-height: 1; color: var(--sg-teal); }
+details[open] > summary::after { content: '−'; }
+
+summary:focus-visible { outline: 2px solid var(--sg-teal); outline-offset: 2px; border-radius: .4rem; }
+
+details p { margin: 0 0 1rem; color: #667; }

@@ -118,3 +118,15 @@
 // أي عنصر جوه <sg-carousel> لازم ياخد الكلاس ده
 .sg-slide { flex: 0 0 auto; scroll-snap-align: start; }
 .sg-unread { background: var(--sg-bg); }
+
+// نقط مربعة تيل (من تصميم شروط الاستخدام)
+.sg-bullets {
+  display: grid; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none;
+}
+.sg-bullets > li {
+  position: relative; padding-inline-start: 1.25rem; color: #556;
+}
+.sg-bullets > li::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: .55em;
+  width: 7px; height: 7px; background: var(--sg-teal);
+}
