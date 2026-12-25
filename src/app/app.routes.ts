@@ -33,32 +33,38 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
+        title: 'الرئيسية',
       },
       {
         path: 'requests',
         loadChildren: () =>
           import('./features/requests/requests.routes').then((m) => m.REQUESTS_ROUTES),
+        title: 'الطلبات',
       },
       {
         path: 'ads',
         loadChildren: () => import('./features/ads/ads.routes').then((m) => m.ADS_ROUTES),
+        title: 'الإعلانات',
       },
       {
         path: 'freelancers',
         loadChildren: () =>
           import('./features/freelancers/freelancers.routes').then((m) => m.FREELANCERS_ROUTES),
+        title: 'المشتغلين',
       },
       {
         path: 'account',
         canActivate: [authGuard],
         loadChildren: () =>
           import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
+        title: 'حسابي',
       },
       {
         path: 'messages',
         canActivate: [authGuard],
         loadComponent: () =>
           import('./features/messages/messages-page/messages-page').then((m) => m.MessagesPage),
+        title: 'الرسائل',
       },
       {
         path: 'orders/:id/deliver',

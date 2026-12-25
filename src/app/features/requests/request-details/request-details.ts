@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth-service';
 import { TimeAgo } from '../../../shared/pipes/time-ago';
@@ -9,6 +9,8 @@ import { OfferCard } from '../components/offer-card/offer-card';
 import { OfferForm } from '../components/offer-form/offer-form';
 import { OfferInput, RequestDetail, RequestStatus } from '../request.model';
 import { RequestsService } from '../requests-service';
+
+import { PageTitle } from '../../../core/page-title';
 
 @Component({
   selector: 'sg-request-details',
@@ -20,9 +22,18 @@ export class RequestDetailsPage {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly doc = inject(DOCUMENT);
+  private readonly pageTitle = inject(PageTitle);
 
   /** من الـ URL: /requests/:id (بفضل withComponentInputBinding)، وبيجي كنص */
   readonly id = input.required<string>();
+
+  constructor() {
+    // عنوان التبويب = عنوان الطلب (بعد ما يتحمّل)
+    effect(() => {
+      const title = this.data()?.title;
+      if (title) this.pageTitle.set(title);
+    });
+  }
 
   protected readonly request = resource({
     params: () => Number(this.id()),

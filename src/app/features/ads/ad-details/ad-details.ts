@@ -26,6 +26,8 @@ import { AdCommentCard } from '../components/ad-comment/ad-comment';
 import { ReportDialog } from '../../../shared/ui/report-dialog/report-dialog';
 import { ToastService } from '@core/services/toast-service';
 
+import { PageTitle } from '../../../core/page-title';
+
 @Component({
   selector: 'sg-ad-details',
   imports: [
@@ -50,6 +52,8 @@ export class AdDetailsPage {
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
   private readonly toast = inject(ToastService);
+  private readonly pageTitle = inject(PageTitle);
+
   /** من الـ URL: /ads/:id (بيجي كنص) */
   readonly id = input.required<string>();
 
@@ -96,6 +100,10 @@ export class AdDetailsPage {
       this.id();
       this.question.reset();
       this.confirmingDelete.set(false);
+    });
+    effect(() => {
+      const title = this.data()?.title;
+      if (title) this.pageTitle.set(title);
     });
   }
 

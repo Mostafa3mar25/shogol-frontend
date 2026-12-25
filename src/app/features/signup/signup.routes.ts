@@ -8,11 +8,13 @@ export const SIGNUP_ROUTES: Routes = [
     canActivate: [requireVerifiedPhone],
     data: { progress: 17 },
     loadComponent: () => import('./credentials/credentials').then((m) => m.Credentials),
+    title: 'بيانات الحساب',
   },
   {
     path: 'location',
     canActivate: [requireCredentials],
     data: { progress: 33 },
     loadComponent: () => import('./location-info/location-info').then((m) => m.LocationInfo),
+    title: 'معلومات الموقع',
   },
 ];

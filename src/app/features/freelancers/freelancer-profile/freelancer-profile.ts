@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth-service';
 import { SKILL_BY_ID } from '../../../core/data/skills';
@@ -20,6 +20,7 @@ import { Avatar } from '../../../shared/ui/avatar/avatar';
 
 import { ToastService } from '../../../core/services/toast-service';
 import { MessagesService } from '../../../core/services/messages-service';
+import { PageTitle } from '../../../core/page-title';
 
 @Component({
   selector: 'sg-freelancer-profile',
@@ -48,6 +49,7 @@ export class FreelancerProfilePage {
   private readonly doc = inject(DOCUMENT);
   private readonly toast = inject(ToastService);
   private readonly messages = inject(MessagesService);
+  private readonly pageTitle = inject(PageTitle);
 
   /** من الـ URL: /freelancers/:id (بيجي كنص) */
   readonly id = input.required<string>();
@@ -115,6 +117,13 @@ export class FreelancerProfilePage {
   );
 
   protected readonly phoneDigits = computed(() => (this.data()?.phone ?? '').replace(/\D/g, ''));
+
+  constructor() {
+    effect(() => {
+      const d = this.data();
+      if (d) this.pageTitle.set(`${d.name} - ${d.headline}`);
+    });
+  }
 
   // ---- أفعال ----
   protected hire(): void {
