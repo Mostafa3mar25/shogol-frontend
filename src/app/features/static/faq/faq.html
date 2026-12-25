@@ -1,0 +1,12 @@
+<sg-static-page title="الأسئلة الشائعة">
+  <div class="alert alert-warning small" role="note">
+    الإجابات نصوص تجريبية، وتُستبدل بالنصوص المعتمدة قبل الإطلاق.
+  </div>
+
+  @for (item of items; track item.id; let first = $first) {
+    <details name="faq" [open]="first">
+      <summary>{{ item.question }}</summary>
+      <p>{{ item.answer }}</p>
+    </details>
+  }
+</sg-static-page>
