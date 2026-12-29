@@ -1,0 +1,29 @@
+name: CI
+
+# يشتغل مع كل push على main، ومع كل Pull Request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      # 1) ينزّل الكود على الجهاز المؤقت
+      - uses: actions/checkout@v4
+
+      # 2) يثبّت Node (نفس نسخة جهازك) ويحفظ الـ npm cache عشان التشغيل الجاي أسرع
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # 3) تثبيت الباكدجات من package-lock.json بالظبط (أدق وأسرع من npm install)
+      - run: npm ci
+
+      # 4) لو فشل الـ build يفشل كل شيء
+      - run: npm run build
+
+      # 5) الاختبارات مرة واحدة (من غير watch)
+      - run: npm test -- --watch=false
