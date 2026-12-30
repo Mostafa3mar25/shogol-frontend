@@ -1,0 +1,39 @@
+name: CI
+
+# يشتغل مع كل push على main، ومع كل Pull Request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# أقل صلاحيات ممكنة: الـ workflow بيقرا الكود بس
+permissions:
+  contents: read
+
+# لو عملت push تاني على نفس الـ branch، التشغيل القديم بيتلغي بدل ما نستنى نتيجة نسخة قديمة
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # لو علّق لأي سبب، يقفل بعد 15 دقيقة
+    steps:
+      # 1) ينزّل الكود على الجهاز المؤقت
+      - uses: actions/checkout@v4
+
+      # 2) يثبّت Node (نفس نسخة جهازك) ويحفظ الـ npm cache عشان التشغيل الجاي أسرع
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # 3) بيثبّت النسخ المكتوبة في package-lock.json بالظبط (أدق من npm install)
+      - run: npm ci
+
+      # 4) لو فشل الـ build يفشل كل شيء
+      - run: npm run build
+
+      # 5) الاختبارات مرة واحدة (من غير watch)
+      - run: npm test -- --watch=false
