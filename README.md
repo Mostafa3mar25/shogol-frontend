@@ -6,6 +6,7 @@ An Arabic-first (RTL) marketplace frontend that connects clients with freelancer
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5%20RTL-7952B3?logo=bootstrap&logoColor=white)
 ![Status](https://img.shields.io/badge/status-in%20development-1EAAAD)
+![CI](https://github.com/Mostafa3mar25/shogol-frontend/actions/workflows/ci.yml/badge.svg)
 
 > **Status:** the frontend is feature-rich but runs on an in-memory mock data layer. There is no backend yet; the services are written so they can be swapped for `HttpClient` without touching the UI. See [Project status](#project-status--roadmap).
 
