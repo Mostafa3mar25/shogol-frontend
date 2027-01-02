@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { freelancerGuard } from '../../core/auth/auth-guard';
+import { unsavedChangesGuard } from '../../shared/utils/unsaved-changes.guard';
 
 export const ADS_ROUTES: Routes = [
   {
@@ -15,7 +16,14 @@ export const ADS_ROUTES: Routes = [
   },
   {
     path: ':id',
-    title: 'تفاصيل الإعلان', // بيتبدل بعنوان الإعلان الحقيقي بعد التحميل
+    title: 'تفاصيل الإعلان',
     loadComponent: () => import('./ad-details/ad-details').then((m) => m.AdDetailsPage),
+  },
+  {
+    path: ':id/edit',
+    title: 'تعديل الإعلان',
+    canActivate: [freelancerGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./ad-edit/ad-edit').then((m) => m.AdEdit),
   },
 ];

@@ -112,10 +112,10 @@
                 ></i>
                 {{ d.status === 'open' ? 'إيقاف' : 'استئناف' }}
               </button>
+              <a class="btn btn-primary" [routerLink]="['/requests', d.id, 'edit']">
+                <i class="bi bi-pencil-square me-1"></i>تعديل
+              </a>
             }
-            <a class="btn btn-primary" [routerLink]="['/requests', d.id, 'edit']">
-              <i class="bi bi-pencil-square me-1"></i>تعديل
-            </a>
 
             @if (confirmingDelete()) {
               <div

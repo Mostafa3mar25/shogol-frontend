@@ -13,6 +13,7 @@ import {
   RequestInput,
   RequestItem,
   RequestStatus,
+  RequestUpdate,
 } from './request.model';
 import { ReportInput } from '@core/models/ad.model';
 
@@ -317,5 +318,25 @@ export class RequestsService {
     await delay(ms);
     const d = this.ensure(id);
     if (d) fn(d);
+  }
+
+  /** تعديل طلب: للمالك بس، وقبل بدء التنفيذ */
+  async update(id: number, input: RequestUpdate, ownerId: number): Promise<void> {
+    await delay(600); // مؤقت: API call
+
+    const d = this.ensure(id);
+    const base = MOCK.find((r) => r.id === id);
+    if (!d || !base) throw new Error('not_found');
+    if (d.owner.id !== ownerId) throw new Error('forbidden');
+    if (d.status === 'in_progress' || d.status === 'completed') throw new Error('locked');
+
+    // القائمة العامة بتقرا من MOCK، والتفاصيل من details، فبنعدّل الاتنين
+    base.title = d.title = input.title;
+    base.description = d.description = input.details;
+
+    d.attachments = [
+      ...d.attachments.filter((a) => input.keepAttachments.includes(a.name)),
+      ...input.files.map((f) => ({ name: f.name, size: formatSize(f.size), url: '#' })),
+    ];
   }
 }

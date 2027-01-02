@@ -11,6 +11,7 @@ import {
   AdStatus,
   MyAd,
   ReportInput,
+  AdUpdate,
 } from '../models/ad.model';
 import { Paged } from '../models/paged';
 
@@ -329,4 +330,23 @@ export class AdsService {
     if (!o) throw new Error('not_found');
     o.delivered = true;
   }
+  /** تعديل إعلان: للمالك بس (في أي حالة: نشط أو متوقف) */
+  async update(id: number, input: AdUpdate, ownerId: number): Promise<void> {
+    await delay(600); // مؤقت: API call
+
+    const d = this.ensure(id);
+    const base = MOCK_ADS.find((a) => a.id === id);
+    if (!d || !base) throw new Error('not_found');
+    if (d.owner.id !== ownerId) throw new Error('forbidden');
+
+    base.title = d.title = input.title;
+    base.description = d.description = input.details;
+    base.price = d.price = input.price ?? 0;
+
+    d.images = [
+      ...d.images.filter((url) => input.keepImages.includes(url)),
+      // مؤقت: معاينة محلية للصور الجديدة (الرفع الحقيقي بـ FormData مع الـ API)
+      ...input.images.map((f) => URL.createObjectURL(f)),
+    ];
+  } 
 }

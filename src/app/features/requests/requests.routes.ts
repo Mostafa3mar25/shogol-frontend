@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '../../core/auth/auth-guard';
+import { unsavedChangesGuard } from '../../shared/utils/unsaved-changes.guard';
 
 export const REQUESTS_ROUTES: Routes = [
   {
@@ -16,9 +17,16 @@ export const REQUESTS_ROUTES: Routes = [
   },
   {
     path: ':id',
-    title: 'تفاصيل الطلب', // بيتبدل بعنوان الطلب الحقيقي بعد التحميل
+    title: 'تفاصيل الطلب',
     loadComponent: () =>
       import('./request-details/request-details').then((m) => m.RequestDetailsPage),
+  },
+  {
+    path: ':id/edit',
+    title: 'تعديل الطلب',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./request-edit/request-edit').then((m) => m.RequestEdit),
   },
   {
     path: ':id/deliver',

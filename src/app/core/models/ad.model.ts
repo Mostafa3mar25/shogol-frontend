@@ -97,3 +97,8 @@ export interface AdOrder {
   delivered: boolean;
   note: string;
 }
+
+/** نفس الفكرة للإعلان: القيم الجديدة + الصور القديمة اللي هتفضل */
+export interface AdUpdate extends AdInput {
+  keepImages: string[];
+}

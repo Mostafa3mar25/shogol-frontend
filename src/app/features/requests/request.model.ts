@@ -88,3 +88,8 @@ export interface MyOffer {
   requestStatus: RequestStatus;
   delivered: boolean;
 }
+
+/** اللي بيتبعت لما نحفظ طلب: القيم الجديدة + أسماء المرفقات القديمة اللي هتفضل */
+export interface RequestUpdate extends RequestInput {
+  keepAttachments: string[];
+}
