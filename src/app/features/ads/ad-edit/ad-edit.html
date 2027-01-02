@@ -1,0 +1,53 @@
+@if (ad.isLoading() && !data()) {
+  <div class="container py-4">
+    <div class="sg-card p-4 placeholder-glow">
+      <span class="placeholder col-6 d-block mb-3"></span>
+      <span class="placeholder col-12 d-block"></span>
+    </div>
+  </div>
+} @else if (ad.error()) {
+  <div class="container py-5">
+    <sg-empty-state
+      icon="bi-exclamation-triangle"
+      title="تعذر تحميل الإعلان"
+      message="تأكد من الاتصال بالإنترنت وحاول مرة أخرى"
+    >
+      <button type="button" class="btn btn-primary btn-sm" (click)="ad.reload()">
+        إعادة المحاولة
+      </button>
+    </sg-empty-state>
+  </div>
+} @else if (data(); as d) {
+  @if (isOwner()) {
+    <sg-form-page title="تعديل الإعلان" subtitle="عدّل بيانات إعلانك، وتظهر التعديلات للزوار فوراً.">
+      <sg-ad-form
+        [initial]="initial()"
+        [images]="d.images"
+        submitLabel="حفظ التعديلات"
+        [busy]="saving()"
+        [error]="serverError()"
+        (submitted)="save($event)"
+      />
+    </sg-form-page>
+  } @else {
+    <div class="container py-5">
+      <sg-empty-state
+        icon="bi-shield-lock"
+        title="ليس لديك صلاحية تعديل هذا الإعلان"
+        message="التعديل متاح لصاحب الإعلان فقط"
+      >
+        <a [routerLink]="['/ads', d.id]" class="btn btn-primary btn-sm">العودة للإعلان</a>
+      </sg-empty-state>
+    </div>
+  }
+} @else {
+  <div class="container py-5">
+    <sg-empty-state
+      icon="bi-megaphone"
+      title="الإعلان غير موجود"
+      message="ربما تم حذفه أو أن الرابط غير صحيح"
+    >
+      <a routerLink="/ads" class="btn btn-primary btn-sm">كل الإعلانات</a>
+    </sg-empty-state>
+  </div>
+}
